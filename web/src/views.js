@@ -57,13 +57,13 @@ export function detailView(state) {
   const spokeAt = outcome?.kind === 'answer' ? outcome.minute : null;
   const forecast = first.taken > 0.5
     ? `By the end of that minute Relay thought somebody had already picked it up.`
-    : `Relay gave a ${percent(first.coming)} chance that somebody would answer, ${plan === null ? 'and would not have spoken at this price even if nobody came' : `which made ${plan === 0 ? 'no silence' : `${minutes(plan)} of silence`} worth it`}.`;
+    : `Relay gave a ${percent(first.coming)} chance that somebody would answer, ${plan === null ? 'and at first saw no point in speaking at this price' : `which made ${plan === 0 ? 'no silence' : `${minutes(plan)} of silence`} worth it`}.`;
   const real = call ? truthOf(state, call, spokeAt) : 'The annotators did not mark this as a call to the room.';
   const verdict = spokeAt !== null
     ? `Comes in after ${minutes(spokeAt - message.minute)}`
     : { 'picked-up': 'Hears somebody pick it up', 'not-a-call': 'Stays quiet', 'already-spoke-to-them': 'Already spoke to them', 'topic-off': 'Leaves it to people who know' }[outcome?.reason] ?? 'Stays quiet';
   const waited = spokeAt === null ? null : spokeAt - message.minute;
-  const replanned = waited !== null && plan !== null && waited !== plan ? ` As the room went on it changed its mind and waited ${waited}.` : '';
+  const replanned = waited !== null && waited !== plan ? ` As the room went on it changed its mind and waited ${waited}.` : '';
   return `${quote}<p class="verdict${spokeAt === null ? ' quiet' : ''}">${verdict}</p><p>${forecast}${replanned} ${real}</p>${spokeAt !== null ? noteView(outcome.topic) : ''}`;
 }
 

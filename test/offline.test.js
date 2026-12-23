@@ -8,7 +8,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
-import { runSyntheticReplay } from '../src/replay.js';
+import { replayRoom } from '../src/replay.js';
 
 const sourceRoot = join(dirname(fileURLToPath(import.meta.url)), '../src');
 const ALLOWED_BUILTINS = new Set(['node:crypto', 'node:fs/promises']);
@@ -40,7 +40,7 @@ test('replay completes with every network entry point disabled', async (t) => {
   t.mock.method(https, 'request', refuse('https.request'));
   t.mock.method(dns, 'lookup', refuse('dns.lookup'));
 
-  const session = await runSyntheticReplay();
-  assert.equal(session.outcomes.length, 13);
+  const session = await replayRoom();
+  assert.ok(session.outcomes.length > 300, `${session.outcomes.length} outcomes`);
   assert.equal(session.outboundMessages, 0);
 });

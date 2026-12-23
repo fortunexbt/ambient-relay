@@ -1,7 +1,7 @@
 {
   "name": "ambient-relay",
   "version": "1.0.0",
-  "description": "A local Discord automation lab with deterministic replay, explicit live gates, and body-free receipts.",
+  "description": "A chat bot that forecasts whether a person is about to answer, and stays quiet for as long as that is worth.",
   "type": "module",
   "main": "src/cli.js",
   "bin": {
@@ -9,10 +9,10 @@
   },
   "scripts": {
     "start": "node src/cli.js replay",
-    "demo": "node src/cli.js replay",
-    "demo:json": "node src/cli.js replay --json",
     "live": "node src/cli.js live",
     "test": "node --test",
+    "corpus:fetch": "node scripts/corpus/fetch.js",
+    "corpus:build": "node scripts/corpus/build.js",
     "syntax": "node scripts/check-syntax.js",
     "artifact": "node scripts/generate-artifact.js",
     "artifact:check": "node scripts/generate-artifact.js --check",
@@ -20,14 +20,15 @@
     "security:scan": "bash scripts/scan-secrets.sh",
     "web:dev": "vite",
     "web:build": "tsc -p . && vite build",
-    "web:preview": "vite preview"
+    "web:preview": "vite preview",
+    "browser": "node scripts/browser-pass.js"
   },
   "keywords": [
     "discord",
     "automation",
-    "dry-run",
-    "event-replay",
-    "policy"
+    "turn-taking",
+    "optimal-stopping",
+    "conversation"
   ],
   "license": "MIT",
   "engines": {
@@ -37,11 +38,11 @@
     "discord.js": "14.27.0"
   },
   "devDependencies": {
-    "@fontsource/barlow": "5.3.0",
-    "@fontsource/barlow-condensed": "5.3.0",
-    "@fontsource/martian-mono": "5.3.0",
+    "@fontsource/alegreya": "5.3.1",
+    "@fontsource/alegreya-sans": "5.3.1",
     "@noble/hashes": "2.4.0",
+    "playwright": "1.66.1",
     "typescript": "7.0.2",
-    "vite": "8.3.5"
+    "vite": "8.4.5"
   }
 }

@@ -1,6 +1,8 @@
+import { DEFAULT_SETTINGS, PRICES } from './core/listener.js';
+import { TOPIC_IDS } from './core/topics.js';
+
 const LIVE_MODES = new Set(['discord-observe', 'discord-send']);
 const SNOWFLAKE = /^\d{17,20}$/;
-const HUMAN_REVIEW_STATIONS = Object.freeze(['care']);
 
 export class RuntimeConfigurationError extends Error {
   constructor(code) {
@@ -10,13 +12,15 @@ export class RuntimeConfigurationError extends Error {
   }
 }
 
-export function createSyntheticConfig() {
+// Settings for playing recorded rooms. Nothing here can reach a network.
+export function createSyntheticConfig({ price = DEFAULT_SETTINGS.price, topics = TOPIC_IDS } = {}) {
   return Object.freeze({
     mode: 'synthetic',
-    allowedGuildId: 'lab-guild',
-    allowedChannelId: 'lab-build',
+    allowedGuildId: 'archive',
+    allowedChannelId: 'ubuntu',
     cooldownMs: 60_000,
-    humanReviewStations: HUMAN_REVIEW_STATIONS,
+    price,
+    topics,
     outboundEnabled: false,
   });
 }
@@ -45,7 +49,8 @@ export function createRuntimeConfig(environment = process.env) {
     allowedGuildId,
     allowedChannelId,
     cooldownMs: readCooldown(environment.AMBIENT_RELAY_COOLDOWN_MS),
-    humanReviewStations: HUMAN_REVIEW_STATIONS,
+    price: readPrice(environment.AMBIENT_RELAY_INTERRUPTION_PRICE),
+    topics: readTopics(environment.AMBIENT_RELAY_TOPICS),
     outboundEnabled: mode === 'discord-send',
   };
   Object.defineProperty(config, 'discordToken', {
@@ -68,6 +73,22 @@ function requireSnowflake(value, code) {
     throw new RuntimeConfigurationError(code);
   }
   return value;
+}
+
+export function readPrice(value) {
+  if (value === undefined || value === '') return DEFAULT_SETTINGS.price;
+  const parsed = Number(value);
+  if (!/^\d+(?:\.\d+)?$/.test(value) || parsed < PRICES[0] || parsed > PRICES.at(-1)) {
+    throw new RuntimeConfigurationError('config.price-invalid');
+  }
+  return parsed;
+}
+
+function readTopics(value) {
+  if (value === undefined || value === '') return TOPIC_IDS;
+  const topics = value.split(',').map((topic) => topic.trim());
+  if (!topics.every((topic) => TOPIC_IDS.includes(topic))) throw new RuntimeConfigurationError('config.topics-invalid');
+  return Object.freeze(topics);
 }
 
 function readCooldown(value) {

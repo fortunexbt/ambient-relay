@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Ambient Relay: which Discord message gets a reply, and why</title>
-    <meta name="description" content="A deterministic Discord bot router running in your browser on a synthetic message stream. Change a policy and watch every reply decision recompute. Nothing is sent." />
-    <meta name="theme-color" content="#cfd8d2" />
+    <title>Ambient Relay: teach a bot when to keep quiet</title>
+    <meta name="description" content="A chat bot that forecasts whether a person is about to answer, and waits as long as that chance is worth. Try it on ten recorded hours of real chat." />
+    <meta name="theme-color" content="#2b171b" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Ambient Relay" />
-    <meta property="og:description" content="Which Discord message would get a bot reply, under which policy, and why. Runs offline in your browser. Nothing is sent." />
+    <meta property="og:title" content="Ambient Relay: teach a bot when to keep quiet" />
+    <meta property="og:description" content="It forecasts whether a person is about to answer, and waits as long as that chance is worth." />
     <meta property="og:image" content="https://ambient-relay.vercel.app/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -17,77 +17,51 @@
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <a class="skip" href="#lab">Skip to the lab</a>
-    <header class="bar">
-      <p class="brand">
-        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 22a10 10 0 0 1 0-12M26 10a10 10 0 0 1 0 12M11 19a5 5 0 0 1 0-6M21 13a5 5 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="16" r="2.6" fill="currentColor"/></svg>
-        Ambient Relay
-      </p>
-      <div class="bar-copy">
-        <h1>Which Discord message would get a bot reply, and why</h1>
-        <p class="lede">The CLI’s router, running here on a 13-message synthetic stream. Change a policy and every decision is recomputed. No Discord connection, nothing is sent.</p>
-      </div>
-      <a class="source" href="https://github.com/fortunexbt/ambient-relay">Source on GitHub</a>
+    <a class="skip" href="#room">Skip to the room</a>
+    <header class="top">
+      <p class="name">Ambient Relay</p>
+      <h1>Teach a bot when to keep quiet</h1>
+      <p class="lede">When somebody asks a busy room for help, Relay forecasts whether a person is about to answer. It waits as long as that chance is worth, and only then speaks.</p>
     </header>
 
-    <main id="lab" class="lab">
-      <section class="board" aria-label="Replay board">
-        <header class="board-head">
-          <button class="play" type="button" aria-label="Play replay">
-            <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor"/></svg>
-            <svg class="icon-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h2.8v11H4zM9.2 2.5H12v11H9.2z" fill="currentColor"/></svg>
-          </button>
-          <p class="stream-title">lab-guild, in arrival order <span class="stream-note">synthetic fixture</span></p>
-          <output class="position" aria-live="polite"></output>
-          <ol class="outlets" aria-label="Outcomes for the whole stream"></ol>
-        </header>
-        <ol class="events" aria-label="Events. Pick one to see its decision."></ol>
-      </section>
-
-      <section class="decision" aria-label="Decision for the selected event"></section>
-
-      <section class="levers" aria-label="Policy">
-        <h2 class="levers-title">Policy</h2>
-        <fieldset class="field">
-          <legend>Cooldown per channel</legend>
-          <div class="segmented" data-policy="cooldown"></div>
-          <p class="hint">After a draft, the relay stays quiet in that channel for this long.</p>
-        </fieldset>
-        <fieldset class="field">
-          <legend>Allowlisted channel</legend>
-          <div class="segmented" data-policy="channel"></div>
-          <p class="hint">The relay only reads one channel. Everything else is dropped.</p>
-        </fieldset>
-        <fieldset class="field">
-          <legend>Hold for a human</legend>
-          <div class="switches" data-policy="review"></div>
-          <p class="hint">Held drafts are written but never sent. Care is held by default.</p>
-        </fieldset>
-        <div class="try" role="group" aria-labelledby="try-label">
-          <span id="try-label" class="try-label">Try one</span>
-          <button type="button" class="chip" data-scenario="0" aria-pressed="false">Turn the cooldown off</button>
-          <button type="button" class="chip" data-scenario="1" aria-pressed="false">Allowlist #lab-random</button>
-          <button type="button" class="chip" data-scenario="2" aria-pressed="false">Let Care drafts through</button>
-          <button type="button" class="chip chip-reset" data-scenario="reset">Reset</button>
+    <main id="room">
+      <section class="stage" aria-label="The room">
+        <div class="stage-bar">
+          <label class="pick"><span>Real chat from</span> <select id="rooms"></select></label>
+          <button type="button" id="listen" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="go" d="M4 2.6v10.8L13.2 8z"/><path class="stop" d="M3.6 3h3v10h-3zM9.4 3h3v10h-3z"/></svg><span>Listen to the room</span></button>
+        </div>
+        <div class="hall">
+        <div class="scroller" tabindex="0" role="group" aria-label="The hour as a score. Scroll sideways to move through it.">
+          <div class="sheet"><canvas aria-hidden="true"></canvas><!--poster--><div class="marks"></div><div class="playhead" hidden></div></div>
+        </div>
+        <p class="band band-crowd" aria-hidden="true">people talking</p>
+        <p class="band band-alone" aria-hidden="true">people nobody answered</p>
+        <p class="band band-relay" aria-hidden="true">Relay</p>
+        <p class="caption" aria-hidden="true"></p>
         </div>
       </section>
-    </main>
 
-    <footer class="foot">
-      <div class="locked">
-        <h2>Fixed, not configurable</h2>
-        <ul>
-          <li>Bot authors never trigger a reply.</li>
-          <li>Direct messages are ignored.</li>
-          <li>Only lab-guild is allowlisted.</li>
-          <li>Live sending needs the CLI, a bot token and a typed acknowledgement.</li>
-        </ul>
-      </div>
-      <p>
-        Every decision on this page comes from <code>src/core</code>, the code the CLI and the gated live adapter use. Receipts hold hashes, never message text.
-      </p>
-      <p><a href="https://github.com/fortunexbt/ambient-relay">Source on GitHub</a>, MIT licence</p>
-    </footer>
+      <section class="price" aria-label="What a needless message costs">
+        <label for="price">One message nobody needed is as bad as leaving <output for="price" id="price-out"><!--price--></output> hanging</label>
+        <div class="slide"><input id="price" type="range" min="0" max="22" step="1" /><span class="ends"><span>speaks up</span><span>never speaks</span></span></div>
+        <p class="summary" aria-live="polite"><!--summary--></p>
+      </section>
+
+      <section class="moment" aria-label="One decision">
+        <div class="said"><!--detail--></div>
+        <figure class="wait"><!--chart--></figure>
+        <details class="receipt"><summary>The receipt it keeps</summary><pre></pre><p>Relay writes this for every message. It has hashes and numbers but no words and no names.</p></details>
+      </section>
+
+      <section class="yours">
+        <h2>Say something in this room</h2>
+        <form id="say"><label for="line" class="sr">Your message</label><input id="line" type="text" maxlength="300" autocomplete="off" placeholder="does anyone know why my laptop has no sound?" /><button type="submit">Say it</button></form>
+        <p class="hint">Your line joins the hour where you are looking. Ask for help, make small talk or call <code>@relay</code> by name. A line that sounds like distress is held for a person at any price. What you type stays in this page.</p>
+        <fieldset class="knows"><legend>What Relay knows enough to help with</legend><div id="topics"></div></fieldset>
+      </section>
+
+      <!--evidence-->
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

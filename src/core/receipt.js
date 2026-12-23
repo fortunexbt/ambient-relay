@@ -1,7 +1,9 @@
 import { fingerprint } from './hash.js';
 
-export function createReceipt({ event, config, policy, draft, delivery }) {
-  const eventFingerprint = fingerprint({
+// Taken when a message arrives, so nothing has to hold on to its text to write a
+// receipt fifteen minutes later.
+export function fingerprintEvent(event) {
+  return fingerprint({
     eventId: event.eventId,
     guildId: event.guildId,
     channelId: event.channelId,
@@ -9,28 +11,41 @@ export function createReceipt({ event, config, policy, draft, delivery }) {
     timestamp: event.timestamp,
     content: event.content,
   });
-  const draftFingerprint = draft
-    ? fingerprint({ stationId: draft.stationId, content: draft.content })
-    : null;
+}
 
-  const status = statusFor(policy, draft, delivery);
+export function createReceipt({ eventFingerprint, createdAt, config, policyCode, reason, draft = null, belief = null, delivery }) {
+  const draftFingerprint = draft ? fingerprint({ topicId: draft.topicId, content: draft.content }) : null;
+  const status = statusFor(policyCode, draft, delivery);
+  const seen = belief ? {
+    waitedMinutes: belief.waited,
+    chanceCall: round(belief.call),
+    chancePickedUp: round(belief.taken),
+    chanceLeftHanging: round(belief.hanging),
+    worthUpTo: round(belief.price),
+  } : null;
   const seed = {
     eventFingerprint,
     draftFingerprint,
     mode: config.mode,
-    policyCode: policy.code,
+    policyCode,
+    reason,
+    belief: seen,
+    price: config.price,
     deliveryCode: delivery.code,
     outboundPerformed: delivery.performed,
   };
 
   return Object.freeze({
     receiptId: `relay_${fingerprint(seed).slice(0, 16)}`,
-    createdAt: event.timestamp,
+    createdAt,
     mode: config.mode,
     status,
-    policyCode: policy.code,
+    policyCode,
+    reason,
     action: draft ? 'draft.reply' : 'none',
-    stationId: draft?.stationId ?? null,
+    topicId: draft?.topicId ?? null,
+    price: config.price,
+    belief: seen && Object.freeze(seen),
     deliveryCode: delivery.code,
     outboundPerformed: delivery.performed,
     eventFingerprint,
@@ -53,11 +68,15 @@ export function reviseReceipt(receipt, delivery) {
   });
 }
 
-function statusFor(policy, draft, delivery) {
-  if (!policy.allowed) return 'blocked';
-  if (!draft) return 'observed';
+function statusFor(policyCode, draft, delivery) {
+  if (policyCode.startsWith('blocked.')) return 'blocked';
+  if (delivery.held) return 'needs-human';
+  if (!draft) return 'quiet';
   if (delivery.performed) return 'sent';
   if (delivery.failed) return 'failed';
-  if (delivery.held) return 'needs-human';
   return 'drafted';
+}
+
+function round(value) {
+  return Math.round(value * 100) / 100;
 }

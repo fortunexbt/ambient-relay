@@ -47,6 +47,20 @@ describe('runtime configuration boundary', () => {
     );
   });
 
+  test('takes the price and topics chosen in the lab, and refuses others', () => {
+    const live = {
+      AMBIENT_RELAY_MODE: 'discord-observe',
+      DISCORD_TOKEN: 'unit-test-credential-value-never-sent',
+      AMBIENT_RELAY_GUILD_ID: '123456789012345678',
+      AMBIENT_RELAY_CHANNEL_ID: '223456789012345678',
+    };
+    const config = createRuntimeConfig({ ...live, AMBIENT_RELAY_INTERRUPTION_PRICE: '2', AMBIENT_RELAY_TOPICS: 'sound,network' });
+    assert.equal(config.price, 2);
+    assert.deepEqual(config.topics, ['sound', 'network']);
+    assert.throws(() => createRuntimeConfig({ ...live, AMBIENT_RELAY_INTERRUPTION_PRICE: '0' }), { code: 'config.price-invalid' });
+    assert.throws(() => createRuntimeConfig({ ...live, AMBIENT_RELAY_TOPICS: 'love' }), { code: 'config.topics-invalid' });
+  });
+
   test('refuses live mode without credentials rather than falling back', () => {
     assert.throws(
       () => createRuntimeConfig({ AMBIENT_RELAY_MODE: 'discord-observe' }),

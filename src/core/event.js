@@ -26,12 +26,21 @@ export function normalizeEvent(input) {
     timestamp,
     directMessage,
     mentioned: input.mentioned === true,
+    to: readAddressees(input.to),
     content,
     author: Object.freeze({
       id: readIdentifier(input.author.id, 'event.invalid-author-id'),
       bot: input.author.bot === true,
     }),
   });
+}
+
+// Who the message is aimed at, from mentions and replies. Bounded, because a message can
+// mention far more people than it is talking to.
+function readAddressees(value) {
+  if (value === undefined) return Object.freeze([]);
+  if (!Array.isArray(value)) throw new EventValidationError('event.invalid-addressees');
+  return Object.freeze([...new Set(value.slice(0, 20).map((id) => readIdentifier(id, 'event.invalid-addressees')))]);
 }
 
 function cleanContent(value) {

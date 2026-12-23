@@ -1,0 +1,964 @@
+{
+ "heldOut": {
+  "rooms": 10,
+  "messages": 4523,
+  "calls": 392,
+  "answered": 218,
+  "leftHanging": 118,
+  "unknown": 56
+ },
+ "training": {
+  "logs": 153,
+  "messages": 58192,
+  "calls": 5707,
+  "pickedUpWithin": {
+   "0": 0.253,
+   "1": 0.496,
+   "2": 0.551,
+   "3": 0.574,
+   "5": 0.6,
+   "10": 0.617,
+   "15": 0.622
+  },
+  "distressRuleFired": 5,
+  "distressRuleRead": 196598
+ },
+ "fit": {
+  "call": {
+   "trainingRows": 58192,
+   "heldOutRows": 4523,
+   "rankAccuracy": 0.958,
+   "logLoss": 0.181,
+   "logLossOfBaseRate": 0.407,
+   "calibration": [
+    {
+     "rows": 3077,
+     "said": 0.018,
+     "happened": 0.006
+    },
+    {
+     "rows": 405,
+     "said": 0.143,
+     "happened": 0.091
+    },
+    {
+     "rows": 191,
+     "said": 0.245,
+     "happened": 0.183
+    },
+    {
+     "rows": 133,
+     "said": 0.347,
+     "happened": 0.346
+    },
+    {
+     "rows": 68,
+     "said": 0.444,
+     "happened": 0.397
+    },
+    {
+     "rows": 41,
+     "said": 0.545,
+     "happened": 0.22
+    },
+    {
+     "rows": 43,
+     "said": 0.649,
+     "happened": 0.349
+    },
+    {
+     "rows": 123,
+     "said": 0.757,
+     "happened": 0.602
+    },
+    {
+     "rows": 204,
+     "said": 0.857,
+     "happened": 0.775
+    },
+    {
+     "rows": 238,
+     "said": 0.937,
+     "happened": 0.912
+    }
+   ]
+  },
+  "taken": {
+   "trainingRows": 108585,
+   "heldOutRows": 7703,
+   "rankAccuracy": 0.94,
+   "logLoss": 0.292,
+   "logLossOfBaseRate": 0.692,
+   "calibration": [
+    {
+     "rows": 2477,
+     "said": 0.065,
+     "happened": 0.06
+    },
+    {
+     "rows": 1088,
+     "said": 0.135,
+     "happened": 0.182
+    },
+    {
+     "rows": 194,
+     "said": 0.235,
+     "happened": 0.32
+    },
+    {
+     "rows": 55,
+     "said": 0.344,
+     "happened": 0.509
+    },
+    {
+     "rows": 20,
+     "said": 0.439,
+     "happened": 0.45
+    },
+    {
+     "rows": 5,
+     "said": 0.527,
+     "happened": 0.2
+    },
+    {
+     "rows": 36,
+     "said": 0.676,
+     "happened": 1
+    },
+    {
+     "rows": 283,
+     "said": 0.767,
+     "happened": 0.94
+    },
+    {
+     "rows": 1491,
+     "said": 0.859,
+     "happened": 0.89
+    },
+    {
+     "rows": 2054,
+     "said": 0.942,
+     "happened": 0.955
+    }
+   ]
+  },
+  "coming": {
+   "trainingRows": 54183,
+   "heldOutRows": 4123,
+   "rankAccuracy": 0.822,
+   "logLoss": 0.174,
+   "logLossOfBaseRate": 0.213,
+   "calibration": [
+    {
+     "rows": 3408,
+     "said": 0.02,
+     "happened": 0.026
+    },
+    {
+     "rows": 344,
+     "said": 0.144,
+     "happened": 0.099
+    },
+    {
+     "rows": 215,
+     "said": 0.246,
+     "happened": 0.223
+    },
+    {
+     "rows": 102,
+     "said": 0.343,
+     "happened": 0.324
+    },
+    {
+     "rows": 50,
+     "said": 0.435,
+     "happened": 0.42
+    },
+    {
+     "rows": 3,
+     "said": 0.534,
+     "happened": 0.333
+    },
+    {
+     "rows": 1,
+     "said": 0.611,
+     "happened": 0
+    },
+    null,
+    null,
+    null
+   ]
+  }
+ },
+ "forecast": {
+  "calls": 261,
+  "within": [
+   {
+    "minutes": 1,
+    "said": 0.268,
+    "happened": 0.333,
+    "rankAccuracy": 0.632
+   },
+   {
+    "minutes": 2,
+    "said": 0.384,
+    "happened": 0.425,
+    "rankAccuracy": 0.606
+   },
+   {
+    "minutes": 3,
+    "said": 0.455,
+    "happened": 0.452,
+    "rankAccuracy": 0.597
+   },
+   {
+    "minutes": 5,
+    "said": 0.543,
+    "happened": 0.483,
+    "rankAccuracy": 0.635
+   },
+   {
+    "minutes": 10,
+    "said": 0.651,
+    "happened": 0.536,
+    "rankAccuracy": 0.646
+   },
+   {
+    "minutes": 14,
+    "said": 0.697,
+    "happened": 0.548,
+    "rankAccuracy": 0.637
+   }
+  ],
+  "trainingPickUps": {
+   "0": 0.253,
+   "1": 0.496,
+   "2": 0.551,
+   "3": 0.574,
+   "5": 0.6,
+   "10": 0.617,
+   "15": 0.622
+  }
+ },
+ "contest": [
+  {
+   "price": 0.125,
+   "relay": 56.467,
+   "fixed": 47.508,
+   "silent": 140.867,
+   "fixedWait": 0,
+   "fixedSure": 0.5,
+   "savedInterval": [
+    -19.217,
+    0.1
+   ]
+  },
+  {
+   "price": 0.149,
+   "relay": 60.159,
+   "fixed": 52.188,
+   "silent": 140.867,
+   "fixedWait": 0,
+   "fixedSure": 0.5,
+   "savedInterval": [
+    -17.816,
+    0.813
+   ]
+  },
+  {
+   "price": 0.177,
+   "relay": 64.873,
+   "fixed": 57.648,
+   "silent": 140.867,
+   "fixedWait": 0,
+   "fixedSure": 0.5,
+   "savedInterval": [
+    -17.265,
+    1.792
+   ]
+  },
+  {
+   "price": 0.21,
+   "relay": 69.653,
+   "fixed": 64.083,
+   "silent": 140.867,
+   "fixedWait": 0,
+   "fixedSure": 0.5,
+   "savedInterval": [
+    -15.813,
+    3.993
+   ]
+  },
+  {
+   "price": 0.25,
+   "relay": 75.317,
+   "fixed": 65.933,
+   "silent": 140.867,
+   "fixedWait": 1,
+   "fixedSure": 0.5,
+   "savedInterval": [
+    -19.433,
+    0.2
+   ]
+  },
+  {
+   "price": 0.297,
+   "relay": 80.479,
+   "fixed": 71.573,
+   "silent": 140.867,
+   "fixedWait": 1,
+   "fixedSure": 0.5,
+   "savedInterval": [
+    -19.791,
+    1.707
+   ]
+  },
+  {
+   "price": 0.354,
+   "relay": 85.534,
+   "fixed": 78.413,
+   "silent": 140.867,
+   "fixedWait": 1,
+   "fixedSure": 0.5,
+   "savedInterval": [
+    -15.999,
+    1.603
+   ]
+  },
+  {
+   "price": 0.42,
+   "relay": 94.667,
+   "fixed": 84.607,
+   "silent": 140.867,
+   "fixedWait": 1,
+   "fixedSure": 0.6,
+   "savedInterval": [
+    -18.747,
+    -1.04
+   ]
+  },
+  {
+   "price": 0.5,
+   "relay": 99.233,
+   "fixed": 86.833,
+   "silent": 140.867,
+   "fixedWait": 2,
+   "fixedSure": 0.6,
+   "savedInterval": [
+    -23.533,
+    0.233
+   ]
+  },
+  {
+   "price": 0.595,
+   "relay": 106.985,
+   "fixed": 94.528,
+   "silent": 140.867,
+   "fixedWait": 2,
+   "fixedSure": 0.6,
+   "savedInterval": [
+    -20.73,
+    -2.158
+   ]
+  },
+  {
+   "price": 0.707,
+   "relay": 116.024,
+   "fixed": 103.6,
+   "silent": 140.867,
+   "fixedWait": 2,
+   "fixedSure": 0.6,
+   "savedInterval": [
+    -21.612,
+    -1.822
+   ]
+  },
+  {
+   "price": 0.841,
+   "relay": 121.362,
+   "fixed": 114.454,
+   "silent": 140.867,
+   "fixedWait": 2,
+   "fixedSure": 0.6,
+   "savedInterval": [
+    -18.235,
+    4.831
+   ]
+  },
+  {
+   "price": 1,
+   "relay": 115.067,
+   "fixed": 126.6,
+   "silent": 140.867,
+   "fixedWait": 3,
+   "fixedSure": 0.6,
+   "savedInterval": [
+    -6.067,
+    30.467
+   ]
+  },
+  {
+   "price": 1.189,
+   "relay": 125.74,
+   "fixed": 140.019,
+   "silent": 140.867,
+   "fixedWait": 3,
+   "fixedSure": 0.6,
+   "savedInterval": [
+    -4.289,
+    36.815
+   ]
+  },
+  {
+   "price": 1.414,
+   "relay": 128.297,
+   "fixed": 134.995,
+   "silent": 140.867,
+   "fixedWait": 3,
+   "fixedSure": 0.7,
+   "savedInterval": [
+    -8.109,
+    24.799
+   ]
+  },
+  {
+   "price": 1.682,
+   "relay": 137.321,
+   "fixed": 148.931,
+   "silent": 140.867,
+   "fixedWait": 3,
+   "fixedSure": 0.7,
+   "savedInterval": [
+    -9.385,
+    35.424
+   ]
+  },
+  {
+   "price": 2,
+   "relay": 145.933,
+   "fixed": 168.467,
+   "silent": 140.867,
+   "fixedWait": 4,
+   "fixedSure": 0.7,
+   "savedInterval": [
+    -7.667,
+    54.067
+   ]
+  },
+  {
+   "price": 2.378,
+   "relay": 134.403,
+   "fixed": 169.673,
+   "silent": 140.867,
+   "fixedWait": 5,
+   "fixedSure": 0.8,
+   "savedInterval": [
+    6.824,
+    67.673
+   ]
+  },
+  {
+   "price": 2.828,
+   "relay": 133.807,
+   "fixed": 183.173,
+   "silent": 140.867,
+   "fixedWait": 5,
+   "fixedSure": 0.8,
+   "savedInterval": [
+    14.403,
+    89.52
+   ]
+  },
+  {
+   "price": 3.364,
+   "relay": 139.692,
+   "fixed": 185.033,
+   "silent": 140.867,
+   "fixedWait": 6,
+   "fixedSure": 0.8,
+   "savedInterval": [
+    -5.919,
+    101.135
+   ]
+  },
+  {
+   "price": 4,
+   "relay": 137,
+   "fixed": 200.933,
+   "silent": 140.867,
+   "fixedWait": 6,
+   "fixedSure": 0.8,
+   "savedInterval": [
+    9.733,
+    124.933
+   ]
+  },
+  {
+   "price": 4.757,
+   "relay": 140.867,
+   "fixed": 149.761,
+   "silent": 140.867,
+   "fixedWait": 4,
+   "fixedSure": 0.9,
+   "savedInterval": [
+    -7.843,
+    27.789
+   ]
+  },
+  {
+   "price": 5.657,
+   "relay": 140.867,
+   "fixed": 153.361,
+   "silent": 140.867,
+   "fixedWait": 4,
+   "fixedSure": 0.9,
+   "savedInterval": [
+    -7.543,
+    35.056
+   ]
+  }
+ ],
+ "relay": [
+  {
+   "price": 0.125,
+   "spoke": 448,
+   "right": 112,
+   "spokeOver": 145,
+   "hanging": 118,
+   "precision": 0.25,
+   "recall": 0.949,
+   "precisionInterval": [
+    0.197,
+    0.305
+   ],
+   "recallInterval": [
+    0.903,
+    0.986
+   ]
+  },
+  {
+   "price": 0.149,
+   "spoke": 420,
+   "right": 112,
+   "spokeOver": 136,
+   "hanging": 118,
+   "precision": 0.267,
+   "recall": 0.949,
+   "precisionInterval": [
+    0.207,
+    0.33
+   ],
+   "recallInterval": [
+    0.903,
+    0.986
+   ]
+  },
+  {
+   "price": 0.177,
+   "spoke": 390,
+   "right": 112,
+   "spokeOver": 128,
+   "hanging": 118,
+   "precision": 0.287,
+   "recall": 0.949,
+   "precisionInterval": [
+    0.225,
+    0.352
+   ],
+   "recallInterval": [
+    0.903,
+    0.986
+   ]
+  },
+  {
+   "price": 0.21,
+   "spoke": 365,
+   "right": 113,
+   "spokeOver": 122,
+   "hanging": 118,
+   "precision": 0.31,
+   "recall": 0.958,
+   "precisionInterval": [
+    0.246,
+    0.378
+   ],
+   "recallInterval": [
+    0.924,
+    0.99
+   ]
+  },
+  {
+   "price": 0.25,
+   "spoke": 333,
+   "right": 112,
+   "spokeOver": 106,
+   "hanging": 118,
+   "precision": 0.336,
+   "recall": 0.949,
+   "precisionInterval": [
+    0.272,
+    0.407
+   ],
+   "recallInterval": [
+    0.921,
+    0.978
+   ]
+  },
+  {
+   "price": 0.297,
+   "spoke": 308,
+   "right": 112,
+   "spokeOver": 93,
+   "hanging": 118,
+   "precision": 0.364,
+   "recall": 0.949,
+   "precisionInterval": [
+    0.293,
+    0.44
+   ],
+   "recallInterval": [
+    0.921,
+    0.978
+   ]
+  },
+  {
+   "price": 0.354,
+   "spoke": 282,
+   "right": 111,
+   "spokeOver": 84,
+   "hanging": 118,
+   "precision": 0.394,
+   "recall": 0.941,
+   "precisionInterval": [
+    0.324,
+    0.459
+   ],
+   "recallInterval": [
+    0.912,
+    0.968
+   ]
+  },
+  {
+   "price": 0.42,
+   "spoke": 271,
+   "right": 111,
+   "spokeOver": 77,
+   "hanging": 118,
+   "precision": 0.41,
+   "recall": 0.941,
+   "precisionInterval": [
+    0.338,
+    0.478
+   ],
+   "recallInterval": [
+    0.912,
+    0.968
+   ]
+  },
+  {
+   "price": 0.5,
+   "spoke": 250,
+   "right": 111,
+   "spokeOver": 67,
+   "hanging": 118,
+   "precision": 0.444,
+   "recall": 0.941,
+   "precisionInterval": [
+    0.365,
+    0.516
+   ],
+   "recallInterval": [
+    0.912,
+    0.968
+   ]
+  },
+  {
+   "price": 0.595,
+   "spoke": 233,
+   "right": 110,
+   "spokeOver": 60,
+   "hanging": 118,
+   "precision": 0.472,
+   "recall": 0.932,
+   "precisionInterval": [
+    0.392,
+    0.541
+   ],
+   "recallInterval": [
+    0.891,
+    0.966
+   ]
+  },
+  {
+   "price": 0.707,
+   "spoke": 223,
+   "right": 110,
+   "spokeOver": 59,
+   "hanging": 118,
+   "precision": 0.493,
+   "recall": 0.932,
+   "precisionInterval": [
+    0.415,
+    0.557
+   ],
+   "recallInterval": [
+    0.891,
+    0.966
+   ]
+  },
+  {
+   "price": 0.841,
+   "spoke": 202,
+   "right": 107,
+   "spokeOver": 49,
+   "hanging": 118,
+   "precision": 0.53,
+   "recall": 0.907,
+   "precisionInterval": [
+    0.465,
+    0.579
+   ],
+   "recallInterval": [
+    0.856,
+    0.943
+   ]
+  },
+  {
+   "price": 1,
+   "spoke": 177,
+   "right": 107,
+   "spokeOver": 39,
+   "hanging": 118,
+   "precision": 0.605,
+   "recall": 0.907,
+   "precisionInterval": [
+    0.528,
+    0.661
+   ],
+   "recallInterval": [
+    0.856,
+    0.943
+   ]
+  },
+  {
+   "price": 1.189,
+   "spoke": 159,
+   "right": 99,
+   "spokeOver": 36,
+   "hanging": 118,
+   "precision": 0.623,
+   "recall": 0.839,
+   "precisionInterval": [
+    0.534,
+    0.686
+   ],
+   "recallInterval": [
+    0.752,
+    0.91
+   ]
+  },
+  {
+   "price": 1.414,
+   "spoke": 135,
+   "right": 90,
+   "spokeOver": 29,
+   "hanging": 118,
+   "precision": 0.667,
+   "recall": 0.763,
+   "precisionInterval": [
+    0.568,
+    0.757
+   ],
+   "recallInterval": [
+    0.667,
+    0.84
+   ]
+  },
+  {
+   "price": 1.682,
+   "spoke": 106,
+   "right": 72,
+   "spokeOver": 24,
+   "hanging": 118,
+   "precision": 0.679,
+   "recall": 0.61,
+   "precisionInterval": [
+    0.565,
+    0.8
+   ],
+   "recallInterval": [
+    0.505,
+    0.697
+   ]
+  },
+  {
+   "price": 2,
+   "spoke": 83,
+   "right": 57,
+   "spokeOver": 19,
+   "hanging": 118,
+   "precision": 0.687,
+   "recall": 0.483,
+   "precisionInterval": [
+    0.593,
+    0.825
+   ],
+   "recallInterval": [
+    0.351,
+    0.591
+   ]
+  },
+  {
+   "price": 2.378,
+   "spoke": 57,
+   "right": 45,
+   "spokeOver": 8,
+   "hanging": 118,
+   "precision": 0.789,
+   "recall": 0.381,
+   "precisionInterval": [
+    0.713,
+    0.913
+   ],
+   "recallInterval": [
+    0.256,
+    0.488
+   ]
+  },
+  {
+   "price": 2.828,
+   "spoke": 35,
+   "right": 30,
+   "spokeOver": 4,
+   "hanging": 118,
+   "precision": 0.857,
+   "recall": 0.254,
+   "precisionInterval": [
+    0.767,
+    1
+   ],
+   "recallInterval": [
+    0.175,
+    0.322
+   ]
+  },
+  {
+   "price": 3.364,
+   "spoke": 19,
+   "right": 16,
+   "spokeOver": 2,
+   "hanging": 118,
+   "precision": 0.842,
+   "recall": 0.136,
+   "precisionInterval": [
+    0.667,
+    1
+   ],
+   "recallInterval": [
+    0.065,
+    0.202
+   ]
+  },
+  {
+   "price": 4,
+   "spoke": 6,
+   "right": 6,
+   "spokeOver": 0,
+   "hanging": 118,
+   "precision": 1,
+   "recall": 0.051,
+   "precisionInterval": [
+    1,
+    1
+   ],
+   "recallInterval": [
+    0.021,
+    0.073
+   ]
+  },
+  {
+   "price": 4.757,
+   "spoke": 0,
+   "right": 0,
+   "spokeOver": 0,
+   "hanging": 118,
+   "precision": null,
+   "recall": 0,
+   "precisionInterval": null,
+   "recallInterval": [
+    0,
+    0
+   ]
+  },
+  {
+   "price": 5.657,
+   "spoke": 0,
+   "right": 0,
+   "spokeOver": 0,
+   "hanging": 118,
+   "precision": null,
+   "recall": 0,
+   "precisionInterval": null,
+   "recallInterval": [
+    0,
+    0
+   ]
+  }
+ ],
+ "baselines": [
+  {
+   "id": "everything",
+   "label": "Answers every message",
+   "spoke": 4435,
+   "right": 118,
+   "spokeOver": 323,
+   "hanging": 118,
+   "precision": 0.027,
+   "recall": 1,
+   "precisionInterval": [
+    0.02,
+    0.033
+   ],
+   "recallInterval": [
+    1,
+    1
+   ]
+  },
+  {
+   "id": "keywords",
+   "label": "Keyword stations, one a minute",
+   "spoke": 817,
+   "right": 77,
+   "spokeOver": 161,
+   "hanging": 118,
+   "precision": 0.094,
+   "recall": 0.653,
+   "precisionInterval": [
+    0.074,
+    0.112
+   ],
+   "recallInterval": [
+    0.496,
+    0.82
+   ]
+  },
+  {
+   "id": "timer",
+   "label": "Waits five minutes after a question mark",
+   "spoke": 228,
+   "right": 95,
+   "spokeOver": 33,
+   "hanging": 118,
+   "precision": 0.417,
+   "recall": 0.805,
+   "precisionInterval": [
+    0.308,
+    0.531
+   ],
+   "recallInterval": [
+    0.736,
+    0.885
+   ]
+  }
+ ]
+}

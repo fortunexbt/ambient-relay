@@ -1,19 +1,15 @@
 # Operator runbook
 
-## Verified mode: synthetic replay
+## Replay
 
 ```bash
-npm start
+npm start                                   # 11 January 2007 at the default price
+node src/cli.js rooms                       # the ten recorded rooms
+node src/cli.js replay 2008-07-14_18 --price=2
+node src/cli.js replay --json               # one receipt per message
 ```
 
-Expected footer:
-
-```text
-events 13  ·  drafted 3  ·  needs-human 2  ·  blocked 6  ·  observed 2
-outbound 0
-```
-
-No install or environment configuration is required. If the counts or checked-in receipt IDs change, review the fixture, policy, station templates, and artifact diff together.
+No install or configuration is needed. If `artifacts/replay.txt` changes, look at the model, the rooms and the engine change that caused it together.
 
 ## Verification
 
@@ -22,8 +18,6 @@ npm ci --ignore-scripts
 npm run check
 npm audit --audit-level=high
 ```
-
-`npm run check` performs syntax checks, 22 focused tests, deterministic artifact comparison, a high-signal credential/placeholder scan and a type-checked build of the browser lab.
 
 ## Experimental mode: Discord observe
 
@@ -38,13 +32,13 @@ Before starting:
 - provide the token plus exact guild and channel IDs without storing them in the repository;
 - confirm stdout is not redirected to an insecure or long-lived destination.
 
-Then run `npm run live`. Expect a `discord.connected` JSON record followed by reduced receipt records. A `needs-human` record also carries `reviewUrl`, the Discord link to the held message. Stop with `Ctrl-C`.
+Then run `npm run live`. Expect a `discord.connected` record, then one receipt for each message once Relay has settled it, which can take 15 minutes. A `needs-human` record also carries `reviewUrl`, the Discord link to the held message. Stop with `Ctrl-C`.
 
 ## Experimental mode: Discord send
 
-Send mode adds Send Messages permission and must remain attended. In addition to observe configuration, set `AMBIENT_RELAY_MODE=discord-send` and provide the exact acknowledgement described in the README.
+Send mode adds Send Messages permission and must remain attended. In addition to observe configuration, set `AMBIENT_RELAY_MODE=discord-send` and set `AMBIENT_RELAY_SEND_ACK=I_ACCEPT_ONE_CHANNEL_SENDS`.
 
-Start in a quiet test channel. Send one technical question and verify exactly one fixed Builder response. Immediately stop the process if it replies outside the allowlisted channel, expands a mention, emits message content to stdout, or sends more than once inside the configured cooldown.
+Start in a quiet test channel. Ask one question and leave it alone. Relay should reply once, a few minutes later, with a fixed note. Ask another and answer it yourself from a second account, and Relay should stay quiet. Stop the process at once if it replies outside the allowed channel, expands a mention, prints message content, or sends more than once inside the cooldown.
 
 ## Incident response
 
@@ -53,7 +47,7 @@ Start in a quiet test channel. Send one technical question and verify exactly on
 3. Remove the bot from the guild if the scope is uncertain.
 4. Inspect shell history, process-manager configuration, redirected stdout, crash reports, and commits for credential exposure—without copying the token into a ticket.
 5. Review receipt metadata for outbound activity, remembering that it is neither durable nor authoritative.
-6. Return to synthetic replay until the cause has a focused regression test.
+6. Go back to replay until the cause has a focused regression test.
 
 ## Configuration reference
 
@@ -64,4 +58,6 @@ Start in a quiet test channel. Send one technical question and verify exactly on
 | `AMBIENT_RELAY_GUILD_ID` | Live only | Exact 17–20 digit guild allowlist |
 | `AMBIENT_RELAY_CHANNEL_ID` | Live only | Exact 17–20 digit channel allowlist |
 | `AMBIENT_RELAY_COOLDOWN_MS` | Optional live | 1,000–3,600,000 ms; defaults to 60,000 |
+| `AMBIENT_RELAY_INTERRUPTION_PRICE` | Optional live | How many people left hanging one needless message is as bad as, 0.125 to 5.657. Defaults to 1.414 |
+| `AMBIENT_RELAY_TOPICS` | Optional live | Comma-separated: `network`, `display`, `sound`, `packages`, `disks`, `servers`, `other`. Defaults to all |
 | `AMBIENT_RELAY_SEND_ACK` | Send only | Literal acknowledgement required by the runtime gate |

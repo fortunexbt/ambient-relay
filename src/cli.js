@@ -2,14 +2,14 @@
 
 import { pathToFileURL } from 'node:url';
 
-import { createRuntimeConfig, RuntimeConfigurationError } from './config.js';
+import { createRuntimeConfig, readPrice, RuntimeConfigurationError } from './config.js';
 import { startDiscordRelay, LiveAdapterError } from './live/discord-adapter.js';
-import { renderTerminalProof } from './presentation/terminal.js';
-import { runSyntheticReplay } from './replay.js';
+import { renderScore } from './presentation/terminal.js';
+import { listRooms, replayRoom } from './replay.js';
 
 export async function main(argumentsList = process.argv.slice(2)) {
-  const command = argumentsList.find((argument) => !argument.startsWith('--')) || 'replay';
-  const json = argumentsList.includes('--json');
+  const [command = 'replay', room] = argumentsList.filter((argument) => !argument.startsWith('--'));
+  const option = (name) => argumentsList.find((argument) => argument.startsWith(`--${name}=`))?.slice(name.length + 3);
   const noColor = argumentsList.includes('--no-color') || process.env.NO_COLOR !== undefined;
 
   if (command === 'help' || argumentsList.includes('--help')) {
@@ -17,11 +17,16 @@ export async function main(argumentsList = process.argv.slice(2)) {
     return;
   }
 
+  if (command === 'rooms') {
+    process.stdout.write(`${(await listRooms()).join('\n')}\n`);
+    return;
+  }
+
   if (command === 'replay') {
-    const session = await runSyntheticReplay();
-    process.stdout.write(json
-      ? `${JSON.stringify(session, null, 2)}\n`
-      : renderTerminalProof(session, { color: process.stdout.isTTY && !noColor }));
+    const session = await replayRoom({ room, price: readPrice(option('price')) });
+    process.stdout.write(argumentsList.includes('--json')
+      ? `${JSON.stringify(session.outcomes.map(({ receipt }) => receipt), null, 2)}\n`
+      : renderScore(session, { color: process.stdout.isTTY && !noColor }));
     return;
   }
 
@@ -43,13 +48,17 @@ export async function main(argumentsList = process.argv.slice(2)) {
 
 function helpText() {
   return [
-    'Ambient Relay — local Discord automation lab',
+    'Ambient Relay: a bot that learns when to keep quiet',
     '',
-    '  ambient-relay replay [--json] [--no-color]   deterministic offline proof',
-    '  ambient-relay live                           explicitly configured Discord adapter',
-    '  ambient-relay help                           show this help',
+    '  ambient-relay replay [room] [--price=1.4]   play a recorded room, sending nothing',
+    '  ambient-relay replay [room] --json          the receipts for that room',
+    '  ambient-relay rooms                         list the ten recorded rooms',
+    '  ambient-relay live                          the gated Discord adapter',
     '',
-    'Replay is always synthetic and ignores live credentials.',
+    '  --price  how many people left hanging one needless message is as bad as,',
+    '           from 0.125 (talks a lot) to 5.657 (never speaks)',
+    '',
+    'Replay ignores live credentials and never opens a connection.',
   ].join('\n') + '\n';
 }
 

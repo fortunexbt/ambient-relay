@@ -1,0 +1,66 @@
+Relay in #ubuntu, 2007-01-11
+354 messages in 65 minutes. Speaking when nobody needed it
+costs 1.414 times as much as leaving someone hanging.
+
+       ━━━━━━ 6 min quiet
+12:06  Relay comes in after 4 min, packages
+       Campion, 12:02
+         Using vmware, can I install to a real partition ?
+       68% sure nobody would. Nobody else ever answered.
+       relay_2ab9b06dfbcad76c, not sent
+       ━━━━━ 5 min quiet
+12:11  Relay comes in after 8 min, other
+       Marbled, 12:03
+         where can i remove gnome-sessions manual? my gnome wont start
+         correctly
+       81% sure nobody would. The log ends too soon to tell.
+       relay_102268b48899e19b, not sent
+       ━ 1 min quiet
+12:12  Relay comes in after 2 min, other
+       Tawny, 12:10
+         hello how can i change between language? what keys i use (ex for
+         windows Alt+Shift)
+       73% sure nobody would. Nobody else ever answered.
+       relay_a13d7b15a0dadf89, not sent
+       ━━━━ 4 min quiet
+12:16  Relay comes in after 2 min, packages
+       Shark, 12:14
+         What would I need to install to get the kernel source files in
+         "/lib/modules/2.6.17-10-generic/source"? (and no, kernel-headers and
+         kernel-source don't seem to be the right ones)
+       75% sure nobody would. The log ends too soon to tell.
+       relay_5189cf03dd842097, not sent
+       ━━━━━━━━━━━━ 12 min quiet
+12:28  Relay comes in after 2 min, other
+       Muslin, 12:26
+         cqn someone help me find my "autoconf macro directory" ?
+       70% sure nobody would. Nobody else ever answered.
+       relay_71afe5125d3afe11, not sent
+       ━━━━━━ 6 min quiet
+12:34  Relay comes in after 3 min, other
+       Ruby, 12:31
+         I mean, I'd like to change the Ubuntu logo with something else. Is it
+         possible?
+       68% sure nobody would. Nobody else ever answered.
+       relay_300439eb0e436314, not sent
+       ━━━━━━━━━━━ 11 min quiet
+12:45  Relay comes in after 5 min, network
+       Dart, 12:40
+         help needed with my ethernet? ifconfig does not show eth0....why?
+       72% sure nobody would. Nobody else ever answered.
+       relay_8e3f1a153b4508dc, not sent
+       ━━ 2 min quiet
+12:47  Relay comes in after 3 min, other
+       Garden, 12:44
+         So, any news on a shockwave plugin for linux yet?
+       66% sure nobody would. Nobody else ever answered.
+       relay_1578ae65224f4887, not sent
+       ━━━━━━━━━━━━━━━━━━ 18 min quiet
+13:05  Relay comes in after 3 min, other
+       Pinion, 13:02
+         why vlc wont play rmvb files?
+       67% sure nobody would. The log ends too soon to tell.
+       relay_20363d59d0da8737, not sent
+
+Spoke 9 times. Of the 6 that can be judged, 6 reached one of the
+9 people nobody else answered. Sent 0.

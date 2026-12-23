@@ -39,7 +39,7 @@ try {
   await page.goto('http://localhost:4188/', { waitUntil: 'load' });
   await page.waitForTimeout(2500);
   await shot('first');
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'the page scrolls sideways');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), sizes[size].viewport.width, 'the page scrolls sideways');
   if (size === 'desktop') {
     await page.setViewportSize({ width: 1200, height: 630 });
     await page.waitForTimeout(1200);

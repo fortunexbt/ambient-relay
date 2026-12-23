@@ -370,6 +370,10 @@ document.addEventListener('keydown', (event) => event.key === 'Escape' && stop()
 
 measure();
 renderPrice();
+// A narrow screen opens on the moment described below it, not on the start of the hour.
+const opening = xOf(state.layout.place.get(state.selected).t);
+if (opening > view.width - 40) scroller.scrollLeft = opening - view.width * 0.45;
+say(null);
 document.documentElement.classList.add('live');
 if (!strands) document.documentElement.classList.add('flat');
 requestAnimationFrame(frame);

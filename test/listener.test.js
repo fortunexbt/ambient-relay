@@ -26,7 +26,7 @@ describe('waiting', () => {
     const outcomes = listen([
       say(1, 0, 'asker', ASK),
       say(2, 0, 'helper', 'asker: which card is it? lspci will tell you', { to: ['asker'] }),
-      say(3, 14, 'other', 'lol'),
+      say(3, 16, 'other', 'lol'),
     ]);
     assert.equal(answers(outcomes).length, 0);
     assert.equal(outcomes.find(({ message }) => message.id === 1).reason, 'picked-up');

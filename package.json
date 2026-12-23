@@ -20,7 +20,8 @@
     "security:scan": "bash scripts/scan-secrets.sh",
     "web:dev": "vite",
     "web:build": "tsc -p . && vite build",
-    "web:preview": "vite preview"
+    "web:preview": "vite preview",
+    "browser": "node scripts/browser-pass.js"
   },
   "keywords": [
     "discord",
@@ -40,6 +41,7 @@
     "@fontsource/alegreya": "5.3.1",
     "@fontsource/alegreya-sans": "5.3.1",
     "@noble/hashes": "2.4.0",
+    "playwright": "1.66.1",
     "typescript": "7.0.2",
     "vite": "8.4.5"
   }

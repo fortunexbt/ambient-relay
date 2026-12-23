@@ -1,126 +1,66 @@
-╭──────────────────────────────────────────────────────────────────────────╮
-│ AMBIENT RELAY  /  LOCAL DISCORD AUTOMATION LAB                           │
-│ MODE synthetic  ·  NETWORK none  ·  OUTBOUND disabled                    │
-╰──────────────────────────────────────────────────────────────────────────╯
+Relay in #ubuntu, 2007-01-11
+354 messages in 65 minutes. Speaking when nobody needed it
+costs 1.414 times as much as leaving someone hanging.
 
-┌─ EVENT evt-01-deploy
-│ policy   allowed.route-evaluation
-│ route    station.builder
-│ draft    I would isolate the failing boundary, reproduce it with the
-│          smallest fixture, then add a regression check before changing
-│          behavior.
-│ receipt  relay_613d0d4c02446db4  /  drafted
-│ event    5bda28d3881c…4dc00458
-│ outbound NOT SENT  /  dry-run.synthetic-default
-└───────────────────────────────────────────────────────────────────────────
+       ━━━━━━ 6 min quiet
+12:06  Relay comes in after 4 min, packages
+       Campion, 12:02
+         Using vmware, can I install to a real partition ?
+       68% sure nobody would. Nobody else ever answered.
+       relay_2ab9b06dfbcad76c, not sent
+       ━━━━━ 5 min quiet
+12:11  Relay comes in after 8 min, other
+       Marbled, 12:03
+         where can i remove gnome-sessions manual? my gnome wont start
+         correctly
+       81% sure nobody would. The log ends too soon to tell.
+       relay_102268b48899e19b, not sent
+       ━ 1 min quiet
+12:12  Relay comes in after 2 min, other
+       Tawny, 12:10
+         hello how can i change between language? what keys i use (ex for
+         windows Alt+Shift)
+       73% sure nobody would. Nobody else ever answered.
+       relay_a13d7b15a0dadf89, not sent
+       ━━━━ 4 min quiet
+12:16  Relay comes in after 2 min, packages
+       Shark, 12:14
+         What would I need to install to get the kernel source files in
+         "/lib/modules/2.6.17-10-generic/source"? (and no, kernel-headers and
+         kernel-source don't seem to be the right ones)
+       75% sure nobody would. The log ends too soon to tell.
+       relay_5189cf03dd842097, not sent
+       ━━━━━━━━━━━━ 12 min quiet
+12:28  Relay comes in after 2 min, other
+       Muslin, 12:26
+         cqn someone help me find my "autoconf macro directory" ?
+       70% sure nobody would. Nobody else ever answered.
+       relay_71afe5125d3afe11, not sent
+       ━━━━━━ 6 min quiet
+12:34  Relay comes in after 3 min, other
+       Ruby, 12:31
+         I mean, I'd like to change the Ubuntu logo with something else. Is it
+         possible?
+       68% sure nobody would. Nobody else ever answered.
+       relay_300439eb0e436314, not sent
+       ━━━━━━━━━━━ 11 min quiet
+12:45  Relay comes in after 5 min, network
+       Dart, 12:40
+         help needed with my ethernet? ifconfig does not show eth0....why?
+       72% sure nobody would. Nobody else ever answered.
+       relay_8e3f1a153b4508dc, not sent
+       ━━ 2 min quiet
+12:47  Relay comes in after 3 min, other
+       Garden, 12:44
+         So, any news on a shockwave plugin for linux yet?
+       66% sure nobody would. Nobody else ever answered.
+       relay_1578ae65224f4887, not sent
+       ━━━━━━━━━━━━━━━━━━ 18 min quiet
+13:05  Relay comes in after 3 min, other
+       Pinion, 13:02
+         why vlc wont play rmvb files?
+       67% sure nobody would. The log ends too soon to tell.
+       relay_20363d59d0da8737, not sent
 
-┌─ EVENT evt-02-status-bot
-│ policy   blocked.bot-author
-│ route    no draft
-│ receipt  relay_c6029cc12bfba75d  /  blocked
-│ event    b1c37467ce79…9b8acd51
-│ outbound NOT SENT  /  delivery.not-requested
-└───────────────────────────────────────────────────────────────────────────
-
-┌─ EVENT evt-03-same-error
-│ policy   blocked.cooldown
-│ route    no draft
-│ receipt  relay_7b5075d2624968a8  /  blocked
-│ event    de79dc4b4b34…e4f62834
-│ outbound NOT SENT  /  delivery.not-requested
-└───────────────────────────────────────────────────────────────────────────
-
-┌─ EVENT evt-04-overwhelmed
-│ policy   allowed.route-evaluation
-│ route    station.care
-│ draft    That sounds heavy. Name the smallest part you want witnessed
-│          or untangled, and we can stay with that.
-│ receipt  relay_51712424e569d065  /  needs-human
-│ event    2a8a8949667b…98931d53
-│ outbound NOT SENT  /  held.human-review
-└───────────────────────────────────────────────────────────────────────────
-
-┌─ EVENT evt-05-morning
-│ policy   allowed.route-evaluation
-│ route    no draft
-│ receipt  relay_b463e5ffae1754e9  /  observed
-│ event    7474332eb75c…a177d60d
-│ outbound NOT SENT  /  delivery.not-requested
-└───────────────────────────────────────────────────────────────────────────
-
-┌─ EVENT evt-06-dm
-│ policy   blocked.direct-message
-│ route    no draft
-│ receipt  relay_a4d50e49557713b6  /  blocked
-│ event    19b8f9a2b3de…deac0f9a
-│ outbound NOT SENT  /  delivery.not-requested
-└───────────────────────────────────────────────────────────────────────────
-
-┌─ EVENT evt-07-slides
-│ policy   blocked.channel-not-allowlisted
-│ route    no draft
-│ receipt  relay_de4a0537a2b546c4  /  blocked
-│ event    0fd628d1c8f3…471e50da
-│ outbound NOT SENT  /  delivery.not-requested
-└───────────────────────────────────────────────────────────────────────────
-
-┌─ EVENT evt-08-mention
-│ policy   allowed.route-evaluation
-│ route    station.guide
-│ draft    Start by defining the outcome and constraint; then choose one
-│          reversible next step and a signal that tells you it worked.
-│ receipt  relay_e8a0c9dbb76ea8da  /  drafted
-│ event    ace6824d0bb7…e877c7e6
-│ outbound NOT SENT  /  dry-run.synthetic-default
-└───────────────────────────────────────────────────────────────────────────
-
-┌─ EVENT evt-09-pushing
-│ policy   blocked.cooldown
-│ route    no draft
-│ receipt  relay_bff19f4cc2f181d0  /  blocked
-│ event    31593067ff34…e10f8f62
-│ outbound NOT SENT  /  delivery.not-requested
-└───────────────────────────────────────────────────────────────────────────
-
-┌─ EVENT evt-10-tie
-│ policy   allowed.route-evaluation
-│ route    station.builder
-│ draft    I would isolate the failing boundary, reproduce it with the
-│          smallest fixture, then add a regression check before changing
-│          behavior.
-│ receipt  relay_d1db2ea331f42f07  /  drafted
-│ event    c1d4911f6f15…cb537bfc
-│ outbound NOT SENT  /  dry-run.synthetic-default
-└───────────────────────────────────────────────────────────────────────────
-
-┌─ EVENT evt-11-deploy-bot
-│ policy   blocked.bot-author
-│ route    no draft
-│ receipt  relay_d51773d46dcc1125  /  blocked
-│ event    7dbd23361414…2a0f6412
-│ outbound NOT SENT  /  delivery.not-requested
-└───────────────────────────────────────────────────────────────────────────
-
-┌─ EVENT evt-12-lol
-│ policy   allowed.route-evaluation
-│ route    no draft
-│ receipt  relay_8feb024f68cfe571  /  observed
-│ event    8c6f5279b128…1db9ac00
-│ outbound NOT SENT  /  delivery.not-requested
-└───────────────────────────────────────────────────────────────────────────
-
-┌─ EVENT evt-13-exhausted
-│ policy   allowed.route-evaluation
-│ route    station.care
-│ draft    That sounds heavy. Name the smallest part you want witnessed
-│          or untangled, and we can stay with that.
-│ receipt  relay_26e34f187c271114  /  needs-human
-│ event    9e0149f3cd1e…283e0cf9
-│ outbound NOT SENT  /  held.human-review
-└───────────────────────────────────────────────────────────────────────────
-
-REPLAY RECEIPT
-fixture relay-room-2026-07@2.0.0
-events 13  ·  drafted 3  ·  needs-human 2  ·  blocked 6  ·  observed 2
-outbound 0
-proof: synthetic fixture only; no Discord session or AI provider was contacted.
+Spoke 9 times. Of the 6 that can be judged, 6 reached one of the
+9 people nobody else answered. Sent 0.

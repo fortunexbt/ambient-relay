@@ -2,11 +2,11 @@
 
 ## The decision
 
-A caller is somebody who asks the room for something. For every message Relay asks three questions at the end of each minute:
+A caller is somebody who asks the room for something. For each message Relay estimates three things at the end of each minute:
 
-1. **Is this a call?** From the words, who it is addressed to, and whether its author is mid-conversation.
-2. **Has somebody picked it up?** Zero until another person speaks. After that, from who has been addressed, shared words, and whether the caller has turned to someone.
-3. **Is somebody about to?** The chance that the first answer arrives in the next minute, given how long it has been, how busy the room is and how much of it is already paired off.
+1. The chance that it's a call, from the words, who it is addressed to, and whether its author is mid-conversation.
+2. The chance that somebody has picked it up. This is zero until another person speaks. After that it comes from who has been addressed, shared words, and whether the caller has turned to someone.
+3. The chance that the first answer arrives in the next minute, given how long it has been, how busy the room is and how much of it is already paired off.
 
 Each is a logistic regression with 17 to 19 readable features. The third gives a hazard for every minute left in a 15-minute horizon.
 

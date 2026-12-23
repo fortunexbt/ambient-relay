@@ -20,16 +20,12 @@ export function beliefs(messages, index, minute, model, call = undefined) {
   const chanceCall = call ?? logistic(score(model.call, callFeatures(messages, index)));
   const now = roomFeatures(messages, index, minute);
   const chanceTaken = nobodySpoke(now) ? 0 : logistic(score(model.taken, now));
-  // Looking ahead, nobody answers but the room keeps talking at its present pace, and
-  // every message that is not an answer makes the next one less likely to be.
-  const { waited: perWait, justAsked, othersSince: perOther } = model.coming.weights;
-  const still = score(model.coming, { ...now, waited: 0, justAsked: 0, othersSince: 0 });
-  const pace = Math.expm1(now.density);
-  const others = Math.expm1(now.othersSince);
+  // Looking ahead, the room is assumed to stay as it is and only the clock moves.
+  const { waited: perWait, justAsked } = model.coming.weights;
+  const still = score(model.coming, { ...now, waited: 0, justAsked: 0 });
   const hazards = [];
   for (let ahead = waited; ahead < HORIZON; ahead += 1) {
-    const passed = Math.log1p(others + pace * (ahead - waited));
-    hazards.push(logistic(still + perWait * Math.log1p(ahead) + perOther * passed + (ahead === 0 ? justAsked : 0)));
+    hazards.push(logistic(still + perWait * Math.log1p(ahead) + (ahead === 0 ? justAsked : 0)));
   }
   const open = chanceCall * (1 - chanceTaken);
   return {

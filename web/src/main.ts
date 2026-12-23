@@ -17,7 +17,7 @@ import { ROOMS, openRoom, pickMoment, withYou } from './state.js';
 import { clock, toneOf } from './score.js';
 import { RoomSound } from './sound';
 import { RELAY_TONE, createStrands, type Ribbon, type Sample } from './strands';
-import { answersIn, contestMark, detailView, escape, priceWords, summaryView, tradeMark, waitChart } from './views.js';
+import { answersIn, captionView, contestMark, detailView, escape, priceWords, summaryView, tradeMark, waitChart } from './views.js';
 
 type Outcome = { kind: string; reason: string; minute: number; message: { id: number; minute: number; author: string }; topic?: string };
 type State = ReturnType<typeof openRoom>;
@@ -165,6 +165,7 @@ function select(id: number, bring = true) {
   $('.said').innerHTML = detailView(state);
   $('.wait').innerHTML = waitChart(state);
   if (receipt.open) showReceipt();
+  if (!playing) say(null);
   dirty = true;
   if (!bring) return;
   const spot = state.layout.place.get(id);
@@ -225,14 +226,18 @@ function nearest(event: PointerEvent | MouseEvent, reach: number) {
   return (best as { id: number } | null)?.id ?? null;
 }
 
-function say(id: number | null, x = 0) {
-  const message = id === null ? null : state.messages.find((item: { id: number }) => item.id === id);
-  caption.classList.toggle('on', Boolean(message));
-  if (!message) return;
-  caption.innerHTML = `<b>${escape(message.author)}</b> ${escape(message.text.slice(0, 150))}`;
-  const half = Math.min(190, view.width / 2 - 12);
-  caption.style.left = `${Math.max(half + 8, Math.min(view.width - half - 8, x))}px`;
-  caption.style.top = `${yOf(state.layout.place.get(message.id).y)}px`;
+// Shows the message under the pointer, or the selected decision when nothing is.
+function say(id: number | null) {
+  const shown = id ?? state.selected;
+  const message = state.messages.find((item: { id: number }) => item.id === shown);
+  const spot = state.layout.place.get(shown);
+  if (!message || !spot) return;
+  caption.innerHTML = id === null || id === state.selected ? captionView(state) : `<b>${escape(message.author)}</b> <em>${escape(message.text.slice(0, 150))}</em>`;
+  const x = xOf(spot.t) - scroller.scrollLeft;
+  caption.classList.toggle('on', x > -20 && x < view.width + 20);
+  const half = caption.offsetWidth / 2;
+  caption.style.left = `${Math.max(half + 10, Math.min(view.width - half - 10, x))}px`;
+  caption.style.top = `${Math.max(HEAD + caption.offsetHeight, yOf(spot.y))}px`;
 }
 
 function stop() {
@@ -265,7 +270,7 @@ function advance(elapsed: number) {
     const spot = state.layout.place.get(message.id);
     if (spot.t > playing.minute) break;
     if (!message.bot) sound!.murmur(message.author, message.text.length, toneOf(`${message.author}seat`) / 2.5 - 1);
-    say(message.id, xOf(spot.t) - scroller.scrollLeft);
+    say(message.id);
     playing.next += 1;
   }
   for (const outcome of answersIn(state)) {
@@ -303,7 +308,7 @@ function frame(now: number) {
   dirty = false;
   strands?.draw({
     width: view.width, height: view.height, ratio: Math.min(2, devicePixelRatio),
-    left: scroller.scrollLeft, perMinute: view.perMinute, top: HEAD, slot: view.slot,
+    left: xOf(0) * -1 + scroller.scrollLeft, perMinute: view.perMinute, top: HEAD, slot: view.slot,
     time: still.matches ? 0 : now / 1000,
     focus: state.layout.place.get(state.selected)?.thread ?? -2, focusAmount: focusAmount * 0.8,
     playhead: playing?.minute ?? 1e9,
@@ -340,7 +345,7 @@ sheet.addEventListener('click', (event) => {
 });
 sheet.addEventListener('pointermove', (event) => {
   if (event.pointerType !== 'mouse' || playing) return;
-  say(nearest(event, 20), event.clientX - scroller.getBoundingClientRect().left);
+  say(nearest(event, 20));
 });
 sheet.addEventListener('pointerleave', () => !playing && say(null));
 listen.addEventListener('click', () => (playing ? stop() : play()));

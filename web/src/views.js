@@ -44,7 +44,7 @@ export function detailView(state) {
   const call = state.room.calls.find((item) => item.messages.includes(message.id));
   const quote = `<blockquote>${escape(message.text)}</blockquote><p class="who">${message.id === state.you?.id ? 'You' : escape(message.author)} at ${clock(message.minute)}</p>`;
   if (outcome?.kind === 'held') {
-    return `${quote}<p class="verdict held">Held for a person</p><p>This reads like somebody may be struggling, so Relay says nothing and asks a person to look. That rule is fixed. The slider, the topics and the forecast have no say in it.</p>`;
+    return `${quote}<p class="verdict held">Held for a person</p><p>This reads like somebody may be struggling, so Relay says nothing and asks a person to look. That rule is fixed. The slider, the topics and the forecast have no say in it.</p>${message.id === state.you?.id ? '<p>This room is a recording, so nobody will see what you wrote. If you meant it, please tell somebody you trust, or find a free line in your country at <a href="https://findahelpline.com">findahelpline.com</a>.</p>' : ''}`;
   }
   if (outcome?.reason === 'named') {
     return `${quote}<p class="verdict">Answers at once</p><p>Relay was called by name, so there is nothing to wait for.</p>${noteView(outcome.topic)}`;
@@ -62,7 +62,25 @@ export function detailView(state) {
   const verdict = spokeAt !== null
     ? `Comes in after ${minutes(spokeAt - message.minute)}`
     : { 'picked-up': 'Hears somebody pick it up', 'not-a-call': 'Stays quiet', 'already-spoke-to-them': 'Already spoke to them', 'topic-off': 'Leaves it to people who know' }[outcome?.reason] ?? 'Stays quiet';
-  return `${quote}<p class="verdict${spokeAt === null ? ' quiet' : ''}">${verdict}</p><p>${forecast} ${real}</p>${spokeAt !== null ? noteView(outcome.topic) : ''}`;
+  const waited = spokeAt === null ? null : spokeAt - message.minute;
+  const replanned = waited !== null && plan !== null && waited !== plan ? ` As the room went on it changed its mind and waited ${waited}.` : '';
+  return `${quote}<p class="verdict${spokeAt === null ? ' quiet' : ''}">${verdict}</p><p>${forecast}${replanned} ${real}</p>${spokeAt !== null ? noteView(outcome.topic) : ''}`;
+}
+
+// The same decision in two lines, for the score itself.
+export function captionView(state) {
+  const message = state.messages.find(({ id }) => id === state.selected);
+  const outcome = state.outcomes.find((item) => item.message.id === message.id);
+  const rows = state.table.get(message.id);
+  const words = message.text.length > 84 ? `${message.text.slice(0, 80).trimEnd()}…` : message.text;
+  const said = `<b>${escape(message.author)}</b> <em>${escape(words)}</em>`;
+  if (outcome?.kind === 'held') return `${said}<span>Held for a person. Relay stays silent.</span>`;
+  if (outcome?.reason === 'named') return `${said}<span>Called by name, so Relay answers at once.</span>`;
+  if (!rows || rows[0].call < 0.5) return said;
+  const waited = outcome?.kind === 'answer' ? outcome.minute - message.minute : null;
+  const call = state.room.calls.find((item) => item.messages.includes(message.id));
+  const end = waited !== null ? `Relay waited ${minutes(waited)}, then spoke.` : call?.pickedUpAt != null ? `Somebody did, after ${minutes(call.pickedUpAt - message.minute)}.` : 'Relay stayed quiet.';
+  return `${said}<span>${percent(rows[0].coming)} chance somebody answers. ${end}</span>`;
 }
 
 function truthOf(state, call, spokeAt) {
@@ -120,7 +138,7 @@ const tradeY = (precision) => TRADE.h - TRADE.b - precision * (TRADE.h - TRADE.t
 export function tradePlot() {
   const drawn = evaluation.relay.filter((row) => row.spoke >= 10);
   const path = drawn.map((row, i) => `${i ? 'L' : 'M'}${tradeX(row.recall).toFixed(1)} ${tradeY(row.precision).toFixed(1)}`).join('');
-  const names = { everything: ['answers everything', -10, -12, 'end'], keywords: ['keyword match', 0, -12, 'middle'], timer: ['five-minute timer', 12, 20, 'start'] };
+  const names = { everything: ['answers everything', -10, -12, 'end'], keywords: ['keyword match', 0, -12, 'middle'], timer: ['five-minute timer', -12, 5, 'end'] };
   const rivals = evaluation.baselines.map((row) => {
     const [name, dx, dy, anchor] = names[row.id];
     const [x, y] = [tradeX(row.recall), tradeY(row.precision)];
@@ -149,7 +167,7 @@ const FORE = { w: 560, h: 300, l: 46, r: 14, t: 18, b: 40 };
 export function forecastPlot() {
   const rows = evaluation.forecast.within;
   const x = (minute) => FORE.l + (minute / 14) * (FORE.w - FORE.l - FORE.r);
-  const y = (share) => FORE.h - FORE.b - (share / 0.6) * (FORE.h - FORE.t - FORE.b);
+  const y = (share) => FORE.h - FORE.b - (share / 0.8) * (FORE.h - FORE.t - FORE.b);
   const line = (key) => `M${x(0)} ${y(0)}${rows.map((row) => `L${x(row.minutes).toFixed(1)} ${y(row[key]).toFixed(1)}`).join('')}`;
   const label = rows.map((row) => `Within ${row.minutes} minutes, forecast ${percent(row.said)}, happened ${percent(row.happened)}.`).join(' ');
   const last = rows.at(-1);
@@ -175,6 +193,14 @@ export function contestMark(step) {
   return `At your price the best stopwatch waits ${minutes(row.fixedWait)} and costs <strong>${cost(row.fixed)}</strong> people left hanging. Relay costs <strong>${cost(row.relay)}</strong>, which is ${cost(Math.abs(gap))} ${gap >= 0 ? 'fewer' : 'more'} (95% interval ${cost(low)} to ${cost(high)}). Never speaking costs ${cost(row.silent)}. ${verdict}`;
 }
 
+// Which prices each side clearly wins, so nobody has to find the bad ones on the slider.
+function contestSummary() {
+  const range = (rows) => (rows.length === 0 ? null : `${rows.length} prices between ${rows[0].price.toFixed(1)} and ${rows.at(-1).price.toFixed(1)}`);
+  const forecast = range(evaluation.contest.filter((row) => row.savedInterval[0] > 0 && row.relay !== row.silent));
+  const stopwatch = range(evaluation.contest.filter((row) => row.savedInterval[1] < 0));
+  return `Of the ${PRICES.length} prices on the slider, the stopwatch clearly wins at ${stopwatch ?? 'none'} and the forecast at ${forecast ?? 'none'}. The rest are too close to call. So the forecast earns its keep when interrupting is expensive, and a plain three-minute wait or less is as good or better when it’s cheap.`;
+}
+
 export function evidenceView() {
   const { heldOut, training, forecast, baselines } = evaluation;
   const step = PRICES.indexOf(DEFAULT_SETTINGS.price);
@@ -192,13 +218,14 @@ export function evidenceView() {
 <figure class="plot">${tradePlot()}</figure>
 <p>The line is every price on the slider. The cross is your price, with 95% intervals from resampling whole rooms.</p></div>
 <div class="plain"><h2>Is the forecast worth more than a stopwatch?</h2>
-<div><p>A simpler bot could use the same ears and always wait the same number of minutes. I tuned one for every price on the training rooms, then charged both for every needless message and every minute somebody waited.</p></div>
+<div><p>A simpler bot could use the same ears and always wait the same number of minutes. I tuned one for each price on 39 of the training logs, then charged both for each needless message and each minute somebody waited.</p><p>${contestSummary()}</p></div>
 <div><p id="contest-now">${contestMark(step)}</p></div></div>
 <div class="plain"><h2>What this can’t tell you</h2>
-<div><p>A log can’t answer back. Somebody Relay talked over in this replay might have stayed away, and somebody it reached might not have been helped. Relay’s notes are fixed first steps, not solutions.</p>
+<div><p>A log can’t answer back. Somebody Relay talked over in this replay might have stayed away, and somebody it reached might not have been helped. Relay’s notes are only a fixed first step for each topic.</p>
+<p>Its forecast is too hopeful about late answers, as the first chart shows. I also saw results from these ten rooms while I was fixing mistakes and picking the default price, so they were kept out of the training but I wasn’t blind to them.</p>
 <p>The logs stamp minutes, so Relay decides once a minute. It learned from one technical channel in English, and another community needs its own fit.</p></div>
 <div><p>The conversations are real public chat from <a href="https://github.com/jkkummerfeld/irc-disentanglement">a corpus by Kummerfeld and others</a>, used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. People marked who was replying to whom. I renamed everybody after British moths and masked links and addresses.</p>
-<p>The strands show who really answered. Relay never sees that. It only hears messages as they arrive.</p></div></div>
+<p>The strands on the score show who really answered, which Relay isn’t told. It hears each message as it arrives.</p></div></div>
 <div class="plain"><h2>Take it to your own channel</h2>
 <div><p>The <a href="https://github.com/fortunexbt/ambient-relay">source</a> has a Discord adapter that runs this same code, limited to one channel and off until you turn it on. It is tested with fake messages and has never been run on a live server.</p></div>
 <div><p>Your setting so far:</p><code class="setting" id="setting">AMBIENT_RELAY_INTERRUPTION_PRICE=${DEFAULT_SETTINGS.price}</code></div></div>

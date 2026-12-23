@@ -8,6 +8,7 @@ export const ROOMS = ['2005-07-06_14', FIRST_ROOM, '2007-12-01_03', '2008-07-14_
   .map((id) => ({ id, label: `#ubuntu, ${Number(id.slice(8, 10))} ${MONTHS[Number(id.slice(5, 7)) - 1]} ${id.slice(0, 4)}` }));
 const YOU = 1_000_000;
 
+/** @param {any} [you] a message the visitor typed */
 export function openRoom(raw, model, settings, you = null) {
   const room = unpackRoom(raw);
   if (you) {

@@ -4,12 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Ambient Relay: teach a bot when to keep quiet</title>
-    <meta name="description" content="A chat bot that forecasts whether a person is about to answer, and waits exactly as long as that chance is worth. Try it on ten recorded hours of real chat." />
+    <meta name="description" content="A chat bot that forecasts whether a person is about to answer, and waits as long as that chance is worth. Try it on ten recorded hours of real chat." />
     <meta name="theme-color" content="#2b171b" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Ambient Relay: teach a bot when to keep quiet" />
-    <meta property="og:description" content="It forecasts whether a person is about to answer, and waits exactly as long as that chance is worth." />
+    <meta property="og:description" content="It forecasts whether a person is about to answer, and waits as long as that chance is worth." />
     <meta property="og:image" content="https://ambient-relay.vercel.app/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -21,7 +21,7 @@
     <header class="top">
       <p class="name">Ambient Relay</p>
       <h1>Teach a bot when to keep quiet</h1>
-      <p class="lede">When somebody asks a busy room for help, Relay forecasts whether a person is about to answer. It waits exactly as long as that chance is worth, and only then speaks.</p>
+      <p class="lede">When somebody asks a busy room for help, Relay forecasts whether a person is about to answer. It waits as long as that chance is worth, and only then speaks.</p>
     </header>
 
     <main id="room">
@@ -30,6 +30,7 @@
           <label class="pick">Real chat from <select id="rooms"></select></label>
           <button type="button" id="listen" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="go" d="M4 2.6v10.8L13.2 8z"/><path class="stop" d="M3.6 3h3v10h-3zM9.4 3h3v10h-3z"/></svg><span>Listen to the room</span></button>
         </div>
+        <div class="hall">
         <div class="scroller" tabindex="0" role="group" aria-label="The hour as a score. Scroll sideways to move through it.">
           <div class="sheet"><canvas aria-hidden="true"></canvas><!--poster--><div class="marks"></div><div class="playhead" hidden></div></div>
         </div>
@@ -37,6 +38,7 @@
         <p class="band band-alone" aria-hidden="true">people nobody answered</p>
         <p class="band band-relay" aria-hidden="true">Relay</p>
         <p class="caption" aria-hidden="true"></p>
+        </div>
       </section>
 
       <section class="price" aria-label="What a needless message costs">
@@ -54,7 +56,7 @@
       <section class="yours">
         <h2>Say something in this room</h2>
         <form id="say"><label for="line" class="sr">Your message</label><input id="line" type="text" maxlength="300" autocomplete="off" placeholder="does anyone know why my laptop has no sound?" /><button type="submit">Say it</button></form>
-        <p class="hint">Your line joins the hour where you are looking. Ask for help, make small talk, call <code>@relay</code> by name, or say you can’t go on. It stays in this page.</p>
+        <p class="hint">Your line joins the hour where you are looking. Ask for help, make small talk or call <code>@relay</code> by name. A line that sounds like distress is held for a person at any price. What you type stays in this page.</p>
         <fieldset class="knows"><legend>What Relay knows enough to help with</legend><div id="topics"></div></fieldset>
       </section>
 

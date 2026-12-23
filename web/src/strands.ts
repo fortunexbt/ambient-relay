@@ -72,6 +72,10 @@ export function createStrands(canvas: HTMLCanvasElement) {
       gl!.attachShader(program, shader);
     }
     gl!.linkProgram(program);
+    if (!gl!.getProgramParameter(program, gl!.LINK_STATUS) && !gl!.isContextLost()) {
+      const logs = gl!.getAttachedShaders(program)!.map((shader) => gl!.getShaderInfoLog(shader));
+      throw new Error(`strands: ${gl!.getProgramInfoLog(program)} ${logs.join(' ')}`);
+    }
     uniform = Object.fromEntries(['size', 'map', 'focus', 'tones', 'time'].map((name) => [name, gl!.getUniformLocation(program, name)]));
     layers.length = 0;
     for (let i = 0; i < 2; i += 1) {

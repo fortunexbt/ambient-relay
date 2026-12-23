@@ -60,7 +60,7 @@ Strip any that a tool adds before it lands.
 
 ## This project
 
-Ambient Relay teaches a chat bot when to keep quiet. It forecasts whether a person is about to answer a question, and waits exactly as long as that chance is worth.
+Ambient Relay teaches a chat bot when to keep quiet. It forecasts whether a person is about to answer a question, and waits as long as that chance is worth.
 
 - `npm start` replays a recorded room in the terminal. `npm run web:dev` serves the lab on port 4187.
 - `npm run check` is the whole gate: syntax, tests, replay artifact, secret scan, typed web build.

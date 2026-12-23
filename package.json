@@ -1,7 +1,7 @@
 {
   "name": "ambient-relay",
   "version": "1.0.0",
-  "description": "A chat bot that forecasts whether a person is about to answer, and stays quiet for exactly as long as that is worth.",
+  "description": "A chat bot that forecasts whether a person is about to answer, and stays quiet for as long as that is worth.",
   "type": "module",
   "main": "src/cli.js",
   "bin": {
@@ -41,6 +41,6 @@
     "@fontsource/alegreya-sans": "5.3.1",
     "@noble/hashes": "2.4.0",
     "typescript": "7.0.2",
-    "vite": "8.3.5"
+    "vite": "8.4.5"
   }
 }

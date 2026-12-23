@@ -168,6 +168,7 @@ button[type='submit']:hover, #listen:hover { background: #fff; }
   .wait { margin-top: 24px; }
   .wait text, .plot text { font-size: 20px; }
   .said { min-height: 0; }
+  .hall:has(.caption.on) .band-alone { visibility: hidden; }
   .stage-bar { gap: 10px; }
   .pick { min-width: 0; }
   .pick span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

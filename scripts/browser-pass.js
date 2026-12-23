@@ -55,6 +55,10 @@ try {
   await setPrice(14);
   assert.equal(await text('.summary'), start, 'the same price gave a different hour');
 
+  const asked = await say('does anyone know why my wifi drops every few minutes?');
+  assert.match(asked, /Comes in after/);
+  if (/saw no point in speaking/.test(asked)) assert.match(asked, /changed its mind/, 'Relay spoke without saying why');
+
   assert.match(await say('@relay how do i restart networking?'), /Relay/);
   await shot('named');
   for (const step of [0, 22]) {

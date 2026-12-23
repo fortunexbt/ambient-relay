@@ -1,73 +1,58 @@
-const WIDTH = 76;
+const WIDTH = 78;
+const ENDING = {
+  'left hanging': 'nobody else ever answered',
+  answered: 'somebody was on the way',
+  unknown: 'the log ends too soon to tell',
+};
 
-export function renderTerminalProof(session, options = {}) {
-  const useColor = options.color === true;
-  const tone = colorizer(useColor);
-  const lines = [];
-  lines.push('╭' + '─'.repeat(WIDTH - 2) + '╮');
-  lines.push(frame('AMBIENT RELAY  /  LOCAL DISCORD AUTOMATION LAB'));
-  lines.push(frame('MODE synthetic  ·  NETWORK none  ·  OUTBOUND disabled'));
-  lines.push('╰' + '─'.repeat(WIDTH - 2) + '╯');
-  lines.push('');
-
-  for (const outcome of session.outcomes) {
-    const policyTone = outcome.policy.allowed ? tone.green : tone.red;
-    lines.push(tone.dim(`┌─ EVENT ${outcome.eventId}`));
-    lines.push(`│ policy   ${policyTone(outcome.policy.code)}`);
-    lines.push(`│ route    ${outcome.draft ? tone.green(`station.${outcome.draft.stationId}`) : tone.dim('no draft')}`);
-    if (outcome.draft) {
-      const wrapped = wrap(outcome.draft.content, 62);
-      lines.push(`│ draft    ${wrapped[0]}`);
-      for (const continuation of wrapped.slice(1)) lines.push(`│          ${continuation}`);
-    }
-    lines.push(`│ receipt  ${outcome.receipt.receiptId}  /  ${outcome.receipt.status}`);
-    lines.push(`│ event    ${shortHash(outcome.receipt.eventFingerprint)}`);
-    lines.push(`│ outbound ${tone.orange('NOT SENT')}  /  ${outcome.receipt.deliveryCode}`);
-    lines.push(tone.dim('└' + '─'.repeat(WIDTH - 1)));
-    lines.push('');
+// The room as Relay's own part in a score: long rests, and the few places it comes in.
+export function renderScore(session, { color = false } = {}) {
+  const paint = (code) => (value) => (color ? `\u001b[${code}m${value}\u001b[0m` : value);
+  const [dim, cool, warm] = [paint('2'), paint('38;5;153'), paint('38;5;216')];
+  const lines = [
+    `Relay in #ubuntu, ${session.room.slice(0, 10)}`,
+    dim(`${session.heard} messages in ${session.endsAt - session.startsAt} minutes. Speaking when nobody needed it`),
+    dim(`costs ${session.price} times as much as leaving someone hanging.`),
+    '',
+  ];
+  let from = session.startsAt;
+  for (const { id, minute } of session.entrances) {
+    lines.push(rest(minute - from, dim));
+    const { receipt, draft } = session.outcomes.find((outcome) => outcome.eventId === `m${id}`);
+    const { minute: asked, author, text } = session.messages.get(id);
+    const { waitedMinutes, chanceLeftHanging } = receipt.belief;
+    lines.push(`${cool(`${clock(minute)}  Relay comes in`)} after ${waitedMinutes} min, ${draft.topicId}`);
+    lines.push(`       ${warm(author)}, ${clock(asked)}`);
+    for (const line of wrap(text, WIDTH - 9)) lines.push(`         ${line}`);
+    lines.push(dim(`       ${Math.round(chanceLeftHanging * 100)}% sure nobody would. ${sentence(ENDING[session.outcomeOf[id]] ?? 'it was not a call to the room')}`));
+    lines.push(dim(`       ${receipt.receiptId}, not sent`));
+    from = minute;
   }
-
-  const count = (status) => session.outcomes.filter((item) => item.receipt.status === status).length;
-  lines.push('REPLAY RECEIPT');
-  lines.push(`fixture ${session.fixtureId}@${session.fixtureVersion}`);
-  lines.push(`events ${session.outcomes.length}  ·  drafted ${count('drafted')}  ·  needs-human ${count('needs-human')}  ·  blocked ${count('blocked')}  ·  observed ${count('observed')}`);
-  lines.push(`outbound ${session.outboundMessages}`);
-  lines.push('proof: synthetic fixture only; no Discord session or AI provider was contacted.');
-  return lines.join('\n') + '\n';
+  lines.push(rest(session.endsAt - from, dim), '');
+  const { spoke, right, hanging } = session.result;
+  lines.push(`Spoke ${session.entrances.length} times. Of the ${spoke} that can be judged, ${right} reached one of the`);
+  lines.push(`${hanging} people nobody else answered. Sent ${session.outboundMessages}.`);
+  return `${lines.filter((line) => line !== null).join('\n')}\n`;
 }
 
-function frame(content) {
-  const inner = WIDTH - 4;
-  return `│ ${content.padEnd(inner)} │`;
+function rest(minutes, dim) {
+  if (minutes < 1) return null;
+  return dim(`       ${'━'.repeat(Math.min(48, minutes))} ${minutes} min quiet`);
+}
+
+function clock(minute) {
+  return `${String(Math.floor(minute / 60) % 24).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
+}
+
+function sentence(text) {
+  return `${text[0].toUpperCase()}${text.slice(1)}.`;
 }
 
 function wrap(text, width) {
-  const words = text.split(/\s+/);
-  const lines = [];
-  let current = '';
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
-    if (candidate.length > width && current) {
-      lines.push(current);
-      current = word;
-    } else {
-      current = candidate;
-    }
+  const lines = [''];
+  for (const word of text.split(/\s+/)) {
+    if (lines.at(-1) && lines.at(-1).length + word.length + 1 > width) lines.push('');
+    lines[lines.length - 1] += (lines.at(-1) ? ' ' : '') + word;
   }
-  if (current) lines.push(current);
   return lines;
-}
-
-function shortHash(value) {
-  return `${value.slice(0, 12)}…${value.slice(-8)}`;
-}
-
-function colorizer(enabled) {
-  const apply = (code) => (value) => enabled ? `\u001b[${code}m${value}\u001b[0m` : value;
-  return {
-    dim: apply('2'),
-    green: apply('32'),
-    red: apply('31'),
-    orange: apply('38;5;208'),
-  };
 }

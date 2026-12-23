@@ -1,49 +1,49 @@
 # Architecture
 
-Ambient Relay is split at the network boundary. The replay engine is pure Node.js and cannot import Discord. The Discord adapter is dynamically imported only by the explicit `live` CLI command.
+## The decision
+
+A caller is somebody who asks the room for something. For every message Relay asks three questions at the end of each minute:
+
+1. **Is this a call?** From the words, who it is addressed to, and whether its author is mid-conversation.
+2. **Has somebody picked it up?** Zero until another person speaks. After that, from who has been addressed, shared words, and whether the caller has turned to someone.
+3. **Is somebody about to?** The chance that the first answer arrives in the next minute, given how long it has been, how busy the room is and how much of it is already paired off.
+
+Each is a logistic regression with 17 to 19 readable features. The third gives a hazard for every minute left in a 15-minute horizon.
+
+Costs are counted in people left hanging. Each minute a caller waits costs 1/15. A message nobody needed costs the price the operator sets. If nobody answers, the only choice left is how long to keep waiting, so a plan is a stopping minute. Speaking now beats stopping at minute *j* when
+
+```
+price × (interruption risk now − interruption risk at j) ≤ expected waiting until j
+```
+
+Both sides are known, so the highest price at which speaking now is right has a closed form: `speakingPrice` in `src/core/decision.js`. Tests check it against the full dynamic programme. Looking ahead assumes the room stays as it is, and the plan is made again every minute.
+
+## Layout
+
+| Part | What it does |
+| --- | --- |
+| `src/core/words.js`, `listening.js` | Read a message once, then describe it and the room around it |
+| `src/core/decision.js` | The price of speaking, and how much silence is worth |
+| `src/core/listener.js` | Runs the three questions minute by minute and picks at most one entrance |
+| `src/core/distress.js`, `topics.js` | The fixed hold rule, and the fixed notes Relay can send |
+| `src/core/relay-engine.js`, `policy.js`, `event.js`, `receipt.js` | Gates, validation and receipts around the listener |
+| `src/core/rooms.js`, `archive.js`, `evaluation.js` | Replaying recorded rooms and scoring any bot on them |
+| `src/live/discord-adapter.js` | The optional Discord connection |
+| `scripts/corpus/` | Fetches the corpus, fits the models, measures them |
+| `web/` | The lab. `web/prerender.js` writes the first result into the HTML at build time |
 
 ## Invariants
 
-1. `npm start` always runs the synthetic replay and ignores live credentials.
-2. Synthetic configuration does not access credential fields, even if the parent environment contains them.
-3. The core has no network, filesystem-write, timer, random, AI, Redis, or logging dependency.
-4. Every valid event crosses the same human/bot, guild/DM, guild allowlist, channel allowlist, mode, and cooldown checks.
-5. Drafts never include user content, so Discord mention/Markdown payloads cannot be reflected into an outbound message.
-6. Discord delivery suppresses `@everyone`, role, user, and replied-user mention expansion.
-7. Receipts contain fixed metadata and fingerprints, never message bodies, usernames, attachments, drafts, token values, or exception strings.
-8. Drafts from human-review stations (Care by default) end as `needs-human` receipts and are never delivered in any mode.
-9. `discord-send` requires a token, exact snowflake allowlists, and a literal acknowledgement. There is no permissive fallback.
+1. The core has no network, file, timer, random or logging dependency.
+2. Every event crosses the author, server, channel and mode checks before Relay may listen to it, and every draft crosses them again with the cooldown before it may be sent.
+3. Distress is checked before the model and before the cooldown, and cannot be configured.
+4. Drafts are fixed notes. Discord delivery disables all mention expansion.
+5. Receipts hold hashes, codes and rounded numbers, never text, names or drafts.
+6. `discord-send` needs a token, exact IDs and a typed acknowledgement. There is no fallback.
+7. The page and the CLI produce the same receipts, because both go through `archive.js` and the live engine.
 
-## Components
+## Known simplifications
 
-| Component | Responsibility |
-| --- | --- |
-| `event.js` | Validate a bounded Discord-shaped envelope and discard unused fields |
-| `policy.js` | Fail closed on bots, DMs, non-allowlisted locations, unknown modes, and cooldown |
-| `stations.js` | Score every station by whole-word keyword matches and select one fixed local response template |
-| `relay-engine.js` | Order normalization → policy → route → delivery state (or human-review hold) → receipt |
-| `session.js` | Replay a fixture through one engine; shared by the CLI and the browser demo |
-| `receipt.js` | Reduce events and drafts to SHA-256 fingerprints and enumerated metadata |
-| `replay.js` | Load only the packaged fixture. The outbound count comes from the receipts |
-| `discord-adapter.js` | Map allowlisted Discord events and optionally deliver one reply |
-| `terminal.js` | Render an inspectable proof from the same outcomes used by tests |
-
-## Data handling
-
-Message content exists transiently inside the normalized event so the station router can classify it. The engine hashes a canonical subset containing event, location, author, timestamp, and content, then drops that envelope from its returned outcome. A returned outcome contains only policy checks, a fixed draft when selected, route trace, and reduced receipt.
-
-The live adapter prints JSON receipt lines to stdout. It does not write files or provide a durable audit store. Operators who redirect stdout are responsible for securing that destination.
-
-SHA-256 is used for deterministic correlation, not anonymization or attestation. Low-entropy messages can be guessed, and a local process can fabricate receipts.
-
-## Live delivery sequence
-
-1. `createRuntimeConfig` verifies an explicit live mode, token presence, exact numeric guild/channel IDs, cooldown bounds, and send acknowledgement when applicable.
-2. `discord.js` is dynamically imported. Missing packages fail closed.
-3. The client subscribes only to Guilds, Guild Messages, and Message Content intents.
-4. Events outside the exact guild/channel pair are dropped before routing.
-5. The core gate and deterministic router run.
-6. Observe mode emits only a receipt. Held (`needs-human`) drafts emit only a receipt plus a `reviewUrl` link to the Discord message, so a person can find it. Send mode emits one fixed-template reply for a `drafted` receipt with all allowed mentions disabled.
-7. Success or failure revises the receipt using stable delivery codes. Raw provider errors are discarded.
-
-The live path has unit coverage at its pure boundaries but no live-account end-to-end test. It should remain labelled experimental until a disposable test guild verifies login, permissions, observe behavior, send acknowledgement, Discord rate-limit handling, and graceful shutdown.
+- The corpus stamps minutes, not seconds, so Relay decides once a minute.
+- Speaking is charged as if it always helps. Nothing here measures whether a note solved anything.
+- Replaying a log cannot show how people would have reacted to Relay. Somebody it talked over might not have answered after all.

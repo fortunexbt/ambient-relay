@@ -1,63 +1,113 @@
+// The safety gates around the listener. Every event crosses the policy before Relay may
+// listen to it, and every draft crosses it again before it may be delivered.
+import { soundsLikeDistress } from './distress.js';
 import { normalizeEvent } from './event.js';
+import { Listener } from './listener.js';
 import { evaluatePolicy } from './policy.js';
-import { createReceipt, reviseReceipt } from './receipt.js';
-import { selectStation } from './stations.js';
+import { createReceipt, fingerprintEvent, reviseReceipt } from './receipt.js';
+import { topicById } from './topics.js';
+
+const MINUTE = 60_000;
 
 export class RelayEngine {
-  #lastDraftByChannel = new Map();
+  #listener;
+  #pending = new Map();
+  #lastDraftAt;
+  #nextMinute = null;
 
-  constructor(config) {
+  constructor(config, model) {
     this.config = config;
+    this.#listener = new Listener({
+      model,
+      settings: { price: config.price, topics: config.topics, cooldownMinutes: Math.ceil(config.cooldownMs / MINUTE) },
+    });
   }
 
+  // Returns an outcome when the event is settled at once, or null while Relay listens.
   route(input) {
     const event = normalizeEvent(input);
-    const lastDraftAt = this.#lastDraftByChannel.get(event.channelId);
-    const policy = evaluatePolicy(event, this.config, lastDraftAt);
-    const draft = policy.allowed ? selectStation(event) : null;
+    const at = Date.parse(event.timestamp);
+    // Being called by name is still rate limited. A person in distress never is.
+    const cooldownFrom = event.mentioned && !soundsLikeDistress(event.content) ? this.#lastDraftAt : undefined;
+    const policy = evaluatePolicy(event, this.config, cooldownFrom, at);
+    const entry = { eventId: event.eventId, eventFingerprint: fingerprintEvent(event), createdAt: event.timestamp };
+    const message = {
+      id: event.eventId,
+      minute: Math.floor(at / MINUTE),
+      author: event.author.id,
+      to: event.to,
+      text: event.content,
+      bot: event.author.bot,
+      mentioned: event.mentioned,
+    };
+    this.#nextMinute ??= message.minute;
 
-    if (draft) {
-      this.#lastDraftByChannel.set(event.channelId, Date.parse(event.timestamp));
+    if (!policy.allowed) {
+      if (['blocked.bot-author', 'blocked.cooldown'].includes(policy.code)) this.#listener.overhear(message);
+      return this.#settle(entry, { policyCode: policy.code, reason: policy.code });
     }
-
-    const delivery = initialDelivery(this.config, draft);
-    const receipt = createReceipt({ event, config: this.config, policy, draft, delivery });
-    const trace = Object.freeze([
-      stage('normalize', 'complete', 'event.valid'),
-      stage('policy', policy.allowed ? 'complete' : 'held', policy.code),
-      stage('route', draft ? 'complete' : 'quiet', draft ? `station.${draft.stationId}` : 'route.no-draft'),
-      stage('delivery', delivery.performed ? 'complete' : delivery.held ? 'held' : 'dry-run', delivery.code),
-      stage('receipt', 'complete', 'receipt.body-free'),
-    ]);
-
-    return Object.freeze({ policy, draft, receipt, trace });
+    const heard = this.#listener.hear(message);
+    if (heard.kind === 'held') return this.#settle(entry, { reason: 'distress', delivery: delivery('held.human-review', true) });
+    if (heard.kind === 'answer') {
+      this.#lastDraftAt = at;
+      return this.#settle(entry, { reason: 'named', draft: draftFor(heard.topic), delivery: this.#undelivered() });
+    }
+    this.#pending.set(event.eventId, { ...entry, event: { author: { bot: false }, directMessage: false, guildId: event.guildId, channelId: event.channelId } });
+    return null;
   }
 
-  finalizeDelivery(outcome, delivery) {
-    return Object.freeze({
-      ...outcome,
-      receipt: reviseReceipt(outcome.receipt, delivery),
-      trace: Object.freeze(outcome.trace.map((item) => (
-        item.stage === 'delivery'
-          ? stage('delivery', delivery.performed ? 'complete' : 'held', delivery.code)
-          : item
-      ))),
-    });
+  // Settles every minute that has fully passed by `now`, in milliseconds.
+  tick(now) {
+    const outcomes = [];
+    if (this.#nextMinute === null) return outcomes;
+    const through = Math.floor(now / MINUTE) - 1;
+    for (; this.#nextMinute <= through; this.#nextMinute += 1) {
+      for (const result of this.#listener.tick(this.#nextMinute)) {
+        const { event, ...entry } = this.#pending.get(result.message.id);
+        this.#pending.delete(result.message.id);
+        if (result.kind === 'quiet') {
+          outcomes.push(this.#settle(entry, { reason: result.reason, belief: result.belief }));
+          continue;
+        }
+        const at = (this.#nextMinute + 1) * MINUTE;
+        const policy = evaluatePolicy(event, this.config, this.#lastDraftAt, at);
+        if (!policy.allowed) {
+          outcomes.push(this.#settle(entry, { policyCode: policy.code, reason: policy.code, belief: result.belief }));
+          continue;
+        }
+        this.#lastDraftAt = at;
+        outcomes.push(this.#settle(entry, {
+          reason: result.reason,
+          belief: result.belief,
+          draft: draftFor(result.topic),
+          delivery: this.#undelivered(),
+        }));
+      }
+    }
+    return outcomes;
+  }
+
+  finalizeDelivery(outcome, result) {
+    return Object.freeze({ ...outcome, receipt: reviseReceipt(outcome.receipt, result) });
+  }
+
+  #undelivered() {
+    if (this.config.mode === 'discord-send') return delivery('delivery.awaiting-explicit-send');
+    if (this.config.mode === 'discord-observe') return delivery('observe.no-send');
+    return delivery('dry-run.synthetic-default');
+  }
+
+  #settle({ eventId, eventFingerprint, createdAt }, { policyCode = 'allowed.listening', reason, belief, draft = null, delivery: result = delivery('delivery.not-requested') }) {
+    const receipt = createReceipt({ eventFingerprint, createdAt, config: this.config, policyCode, reason, draft, belief, delivery: result });
+    return Object.freeze({ eventId, draft, receipt });
   }
 }
 
-function initialDelivery(config, draft) {
-  if (!draft) return delivery('delivery.not-requested');
-  if (config.humanReviewStations.includes(draft.stationId)) return delivery('held.human-review', true);
-  if (config.mode === 'discord-send') return delivery('delivery.awaiting-explicit-send');
-  if (config.mode === 'discord-observe') return delivery('observe.no-send');
-  return delivery('dry-run.synthetic-default');
+export function draftFor(topicId) {
+  const topic = topicById(topicId);
+  return Object.freeze({ topicId: topic.id, content: topic.note });
 }
 
 function delivery(code, held = false) {
   return Object.freeze({ performed: false, failed: false, held, code });
-}
-
-function stage(stageName, status, code) {
-  return Object.freeze({ stage: stageName, status, code });
 }

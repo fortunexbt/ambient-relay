@@ -1,0 +1,72 @@
+{
+ "call": {
+  "bias": -2.4532,
+  "weights": {
+   "asks": 1.8623,
+   "questionMark": 0.6608,
+   "opensAsQuestion": 0.4926,
+   "toAnyone": 0.8267,
+   "trouble": 0.2046,
+   "help": 0.3788,
+   "length": 0.4582,
+   "addressed": -3.2085,
+   "replyOpener": -0.4982,
+   "greeting": -0.785,
+   "thanks": -0.1808,
+   "saysYou": -1.0445,
+   "command": -0.6516,
+   "newVoice": 0.4355,
+   "midExchange": -1.1138,
+   "talkingToSomeone": -1.2015,
+   "alreadyAsking": 0.8079
+  }
+ },
+ "taken": {
+  "bias": -0.2121,
+  "weights": {
+   "waited": -0.0689,
+   "justAsked": -0.6613,
+   "addressedBack": 4.1993,
+   "addressedTwice": 0.4847,
+   "turnedToSomeone": -0.1648,
+   "spokeAgain": 0.4816,
+   "askedAgain": -0.5879,
+   "thanked": 0.9695,
+   "sharedWords": 0.4269,
+   "looseReplies": 0.4272,
+   "nextIsLoose": 0.0365,
+   "othersSince": -0.7772,
+   "density": 0.2096,
+   "voices": -0.2044,
+   "paired": -0.2249,
+   "asks": -0.1538,
+   "questionMark": 0.2433,
+   "trouble": -0.2425,
+   "length": -0.191
+  }
+ },
+ "coming": {
+  "bias": -2.1074,
+  "weights": {
+   "waited": -0.8154,
+   "justAsked": 0.055,
+   "addressedBack": -0.895,
+   "addressedTwice": -0.4086,
+   "turnedToSomeone": 0.2017,
+   "spokeAgain": 0.2336,
+   "askedAgain": 0.701,
+   "thanked": 0.0027,
+   "sharedWords": -0.1685,
+   "looseReplies": -0.082,
+   "nextIsLoose": 0.1073,
+   "othersSince": -0.7469,
+   "density": 0.2918,
+   "voices": 0.273,
+   "paired": 0.2457,
+   "asks": 0.1706,
+   "questionMark": 0.1007,
+   "trouble": -0.189,
+   "length": 0.0498
+  }
+ }
+}

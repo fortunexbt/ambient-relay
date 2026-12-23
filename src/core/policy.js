@@ -1,4 +1,5 @@
-export function evaluatePolicy(event, config, lastDraftAt) {
+// `at` is when the draft would go out, which can be minutes after the event.
+export function evaluatePolicy(event, config, lastDraftAt, at) {
   const checks = [
     check('author.human', !event.author.bot),
     check('context.guild-only', !event.directMessage && event.guildId !== null),
@@ -7,13 +8,12 @@ export function evaluatePolicy(event, config, lastDraftAt) {
     check('mode.explicit', ['synthetic', 'discord-observe', 'discord-send'].includes(config.mode)),
   ];
 
-  const eventTime = Date.parse(event.timestamp);
-  const cooldownOpen = lastDraftAt === undefined || eventTime - lastDraftAt >= config.cooldownMs;
+  const cooldownOpen = lastDraftAt === undefined || at - lastDraftAt >= config.cooldownMs;
   checks.push(check('cooldown.open', cooldownOpen));
 
   const failed = checks.find((item) => !item.passed);
   if (!failed) {
-    return Object.freeze({ allowed: true, code: 'allowed.route-evaluation', checks });
+    return Object.freeze({ allowed: true, code: 'allowed.listening', checks });
   }
 
   const codes = {

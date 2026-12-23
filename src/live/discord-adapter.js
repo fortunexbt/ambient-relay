@@ -1,4 +1,8 @@
+import { readFile } from 'node:fs/promises';
+
 import { RelayEngine } from '../core/relay-engine.js';
+
+const TICK_MS = 5_000;
 
 export class LiveAdapterError extends Error {
   constructor(code) {
@@ -28,38 +32,13 @@ export async function startDiscordRelay(config, logger = createSafeLogger()) {
       GatewayIntentBits.MessageContent,
     ],
   });
-  const engine = new RelayEngine(config);
+  const model = JSON.parse(await readFile(new URL('../model/weights.json', import.meta.url), 'utf8'));
+  const relay = createRelayLoop({ config, model, logger });
 
   client.once(Events.ClientReady, () => {
     logger.info('discord.connected', { mode: config.mode });
   });
-
-  client.on(Events.MessageCreate, async (message) => {
-    if (message.guildId !== config.allowedGuildId || message.channelId !== config.allowedChannelId) return;
-    try {
-      let outcome = engine.route(toRelayEvent(message, client.user));
-      if (isDeliverable(outcome, config)) {
-        try {
-          await message.reply(buildDeliveryPayload(outcome.draft));
-          outcome = engine.finalizeDelivery(outcome, {
-            performed: true,
-            failed: false,
-            code: 'discord.reply.sent',
-          });
-        } catch {
-          outcome = engine.finalizeDelivery(outcome, {
-            performed: false,
-            failed: true,
-            code: 'discord.reply.failed',
-          });
-        }
-      }
-      logger.receipt(outcome.receipt, outcome.receipt.status === 'needs-human' ? reviewUrl(message) : null);
-    } catch (error) {
-      logger.error('discord.event-rejected', { type: safeErrorType(error) });
-    }
-  });
-
+  client.on(Events.MessageCreate, (message) => relay.hear(message, client.user));
   client.on(Events.Error, () => logger.error('discord.client-error'));
 
   try {
@@ -69,7 +48,56 @@ export async function startDiscordRelay(config, logger = createSafeLogger()) {
     throw new LiveAdapterError('live.discord-login-failed');
   }
 
-  return client;
+  const timer = setInterval(() => relay.tick(Date.now()), TICK_MS);
+  return {
+    destroy() {
+      clearInterval(timer);
+      client.destroy();
+    },
+  };
+}
+
+// The adapter without Discord, so the whole path to a reply can be tested with a fake
+// clock and fake messages.
+export function createRelayLoop({ config, model, logger }) {
+  const engine = new RelayEngine(config, model);
+  const waiting = new Map();
+
+  const finish = async (outcome, message) => {
+    let settled = outcome;
+    if (isDeliverable(outcome, config)) {
+      try {
+        await message.reply(buildDeliveryPayload(outcome.draft));
+        settled = engine.finalizeDelivery(outcome, { performed: true, failed: false, code: 'discord.reply.sent' });
+      } catch {
+        settled = engine.finalizeDelivery(outcome, { performed: false, failed: true, code: 'discord.reply.failed' });
+      }
+    }
+    logger.receipt(settled.receipt, settled.receipt.status === 'needs-human' ? reviewUrl(message) : null);
+  };
+  const guard = async (work) => {
+    try {
+      await work();
+    } catch (error) {
+      logger.error('discord.event-rejected', { type: safeErrorType(error) });
+    }
+  };
+
+  return Object.freeze({
+    hear: (message, botUser) => guard(async () => {
+      if (message.guildId !== config.allowedGuildId || message.channelId !== config.allowedChannelId) return;
+      const outcome = engine.route(toRelayEvent(message, botUser));
+      if (outcome) await finish(outcome, message);
+      else waiting.set(message.id, message);
+    }),
+    tick: (now) => guard(async () => {
+      for (const outcome of engine.tick(now)) {
+        const message = waiting.get(outcome.eventId);
+        waiting.delete(outcome.eventId);
+        await finish(outcome, message);
+      }
+    }),
+  });
 }
 
 export function isDeliverable(outcome, config) {
@@ -77,6 +105,8 @@ export function isDeliverable(outcome, config) {
 }
 
 export function toRelayEvent(message, botUser) {
+  const addressed = [...(message.mentions.users?.keys() ?? [])];
+  if (message.mentions.repliedUser) addressed.push(message.mentions.repliedUser.id);
   return {
     eventId: message.id,
     guildId: message.guildId,
@@ -84,6 +114,7 @@ export function toRelayEvent(message, botUser) {
     timestamp: new Date(message.createdTimestamp).toISOString(),
     directMessage: message.guildId === null,
     mentioned: botUser ? message.mentions.has(botUser) : false,
+    to: addressed.filter((id) => id !== botUser?.id),
     content: message.content,
     author: {
       id: message.author.id,
@@ -92,14 +123,14 @@ export function toRelayEvent(message, botUser) {
   };
 }
 
-// A held draft is useless to the reviewer unless they can find the message it answers.
+// A held message is useless to the reviewer unless they can find it.
 export function reviewUrl(message) {
   return `https://discord.com/channels/${message.guildId}/${message.channelId}/${message.id}`;
 }
 
 export function buildDeliveryPayload(draft) {
   return Object.freeze({
-    content: `**[${draft.stationLabel}]** ${draft.content}`,
+    content: draft.content,
     allowedMentions: Object.freeze({ parse: Object.freeze([]), repliedUser: false }),
   });
 }
@@ -128,8 +159,11 @@ export function createSafeLogger(output = process.stdout) {
         mode: receipt.mode,
         status: receipt.status,
         policyCode: receipt.policyCode,
+        reason: receipt.reason,
         action: receipt.action,
-        stationId: receipt.stationId,
+        topicId: receipt.topicId,
+        price: receipt.price,
+        belief: receipt.belief,
         deliveryCode: receipt.deliveryCode,
         outboundPerformed: receipt.outboundPerformed,
         eventFingerprint: receipt.eventFingerprint,

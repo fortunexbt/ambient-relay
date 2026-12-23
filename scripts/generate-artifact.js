@@ -2,22 +2,22 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import { renderTerminalProof } from '../src/presentation/terminal.js';
-import { runSyntheticReplay } from '../src/replay.js';
+import { renderScore } from '../src/presentation/terminal.js';
+import { replayRoom } from '../src/replay.js';
 
 const projectRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
-const artifactPath = join(projectRoot, 'artifacts/demo-session.txt');
-const expected = renderTerminalProof(await runSyntheticReplay(), { color: false });
+const artifactPath = join(projectRoot, 'artifacts/replay.txt');
+const expected = renderScore(await replayRoom());
 
 if (process.argv.includes('--check')) {
   const current = await readFile(artifactPath, 'utf8');
   if (current !== expected) {
-    process.stderr.write('Terminal proof is stale. Run npm run artifact.\n');
+    process.stderr.write('The replay artifact is stale. Run npm run artifact.\n');
     process.exitCode = 1;
   } else {
-    process.stdout.write('Terminal proof matches the deterministic replay.\n');
+    process.stdout.write('The replay artifact matches the engine.\n');
   }
 } else {
   await writeFile(artifactPath, expected, { encoding: 'utf8', mode: 0o644 });
-  process.stdout.write('Updated artifacts/demo-session.txt\n');
+  process.stdout.write('Updated artifacts/replay.txt\n');
 }

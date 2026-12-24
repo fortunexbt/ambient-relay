@@ -1,9 +1,3 @@
-import '@fontsource/alegreya/latin-400.css';
-import '@fontsource/alegreya/latin-400-italic.css';
-import '@fontsource/alegreya/latin-500-italic.css';
-import '@fontsource/alegreya-sans/latin-400.css';
-import '@fontsource/alegreya-sans/latin-500.css';
-import '@fontsource/alegreya-sans/latin-700.css';
 import './styles.css';
 
 import { createSyntheticConfig } from '../../src/config.js';
@@ -35,7 +29,7 @@ const listen = $<HTMLButtonElement>('#listen');
 const receipt = $<HTMLDetailsElement>('.receipt');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-const loaders = import.meta.glob<{ default: unknown }>('../../src/rooms/*.json');
+const roomFiles = import.meta.glob<string>(['../../src/rooms/*.json', '!**/2007-01-11_12.json'], { query: '?url', import: 'default', eager: true });
 const strands = createStrands(canvas);
 const HEAD = 34;
 let state: State = openRoom(firstRoom, model, { ...DEFAULT_SETTINGS });
@@ -319,7 +313,8 @@ $<HTMLSelectElement>('#rooms').innerHTML = ROOMS.map(({ id, label }) => `<option
 $<HTMLSelectElement>('#rooms').value = state.room.id;
 $<HTMLSelectElement>('#rooms').addEventListener('change', async (event) => {
   const id = (event.target as HTMLSelectElement).value;
-  open((await loaders[`../../src/rooms/${id}.json`]()).default);
+  const file = roomFiles[`../../src/rooms/${id}.json`];
+  open(file ? await (await fetch(file)).json() : firstRoom);
 });
 $('#topics').innerHTML = TOPIC_IDS.map((id) => `<label><input type="checkbox" value="${id}" checked /><span>${(id === 'other' ? ANYTHING_ELSE : topicById(id)).label}</span></label>`).join('');
 $('#topics').addEventListener('change', () => {

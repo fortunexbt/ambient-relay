@@ -2,6 +2,8 @@
 
 Teach a bot when to keep quiet. When somebody asks a busy chat room for help, Relay forecasts whether a person is about to answer. It waits as long as that chance is worth, and only then speaks.
 
+**Zero dependencies.** The page and the replay are this repository's own code, plus the Alegreya font files kept in it. The one exception is the optional Discord mode, which loads discord.js. Vite, TypeScript and Playwright only build and test.
+
 [![An hour of real chat drawn as a score. People are glowing strands, and Relay is a blue line at the bottom made of long rests with a few dots where it speaks](docs/screenshot.webp)](https://ambient-relay.vercel.app)
 
 ## Try it
@@ -62,4 +64,4 @@ npm run check                                  # syntax, tests, artifact, secret
 
 The chat comes from [Kummerfeld and others' disentanglement corpus](https://github.com/jkkummerfeld/irc-disentanglement), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). I renamed everybody after British moths and masked links and addresses. [corpus/README.md](corpus/README.md) lists the changes.
 
-The code is under the [MIT Licence](LICENSE). The Alegreya fonts are under the SIL Open Font License.
+The code is under the [MIT Licence](LICENSE). The Alegreya fonts in [web/src/fonts](web/src/fonts) are under the SIL Open Font License.

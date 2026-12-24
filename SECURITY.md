@@ -25,7 +25,7 @@ Relay reads a channel and, in one mode, writes to it. The risks are leaking what
 - Receipts are not signed or tamper evident, and the hash of a predictable message can be guessed.
 - There is no kill switch beyond stopping the process or revoking the token. Keep send mode attended.
 - Renaming people in the recorded rooms is careful but not perfect. See [corpus/README.md](corpus/README.md).
-- CI actions are pinned by hash, but npm packages and the runner remain supply-chain dependencies.
+- The page and the replay ship no third-party code, and the build fails if a package gets into the page. The Discord mode still runs discord.js and the packages it brings. The build and test tools, the CI actions (pinned by hash) and the runner remain supply-chain dependencies.
 
 ## Reporting
 
